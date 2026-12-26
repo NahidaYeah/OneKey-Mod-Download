@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OneKey Mod Download · Modrinth 模组一键下载</title>
+  <meta name="description" content="搜索 Modrinth 模组，收藏后按相同的 Minecraft 游戏版本与加载器一键批量下载。纯静态站点，无需 API Key。">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M32 12v28m0 0l-11-11m11 11l11-11M16 48h32' fill='none' stroke='%2322C55E' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <style>
+    /* ===== Design Tokens (Dark Mode OLED · Code dark + run green) ===== */
+    :root {
+      --color-primary: #1E293B;
+      --color-on-primary: #FFFFFF;
+      --color-secondary: #334155;
+      --color-on-secondary: #FFFFFF;
+      --color-accent: #22C55E;
+      --color-accent-hover: #2BD067;
+      --color-accent-soft: rgba(34, 197, 94, 0.12);
+      --color-on-accent: #0F172A;
+      --color-background: #0F172A;
+      --color-foreground: #F8FAFC;
+      --color-card: #1B2336;
+      --color-card-foreground: #F8FAFC;
+      --color-muted: #272F42;
+      --color-muted-foreground: #94A3B8;
+      --color-border: #475569;
+      --color-border-subtle: rgba(148, 163, 184, 0.18);
+      --color-control-border: #64748B;
+      --color-destructive: #EF4444;
+      --color-on-destructive: #000000;
+      --color-danger-soft: rgba(239, 68, 68, 0.12);
+      --color-warn: #F59E0B;
+      --color-warn-soft: rgba(245, 158, 11, 0.12);
+      --color-ring: #FFFFFF;
+
+      --font-heading: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, "Microsoft YaHei", monospace;
+      --font-body: "IBM Plex Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-2xl: 48px;
+      --space-3xl: 64px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.32);
+      --shadow-xl: 0 20px 45px rgba(0, 0, 0, 0.45);
+
+      --transition: 180ms ease;
+      --maxw: 1280px;
+    }
+
+    /* ===== Base ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--color-background);
+      background-image: radial-gradient(1100px 480px at 50% -240px, rgba(34, 197, 94, 0.10), transparent 70%);
+      background-repeat: no-repeat;
+      color: var(--color-foreground);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    button, input, select { font: inherit; color: inherit; }
+    button, a, select, input[type="search"] { cursor: pointer; }
+    input { cursor: text; }
+    button:disabled, select:disabled { cursor: not-allowed; }
+    h1, h2, h3, p { overflow-wrap: break-word; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; border-radius: 4px; }
+    ::selection { background: rgba(34, 197, 94, 0.35); color: #FFFFFF; }
+    .icon { flex: 0 0 auto; vertical-align: middle; }
+    .mono { font-family: var(--font-heading); }
+    .muted { color: var(--color-muted-foreground); }
+    .skip-link {
+      position: fixed; left: 16px; top: -80px; z-index: 100;
+      padding: 10px 16px; border-radius: var(--radius-md);
+      background: var(--color-accent); color: var(--color-on-accent);
+      font-weight: 600; text-decoration: none;
+      transition: top var(--transition);
+    }
+    .skip-link:focus { top: 12px; }
+    #main:focus { outline: none; }
+
+    /* ===== Top bar ===== */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(15, 23, 42, 0.88);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .topbar-inner {
+      max-width: var(--maxw); margin: 0 auto;
+      padding: 10px 24px;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--color-foreground); }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--color-accent-soft); color: var(--color-accent);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.18);
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-text strong { font-family: var(--font-heading); font-size: 16px; font-weight: 700; letter-spacing: 0.01em; }
+    .brand-text span { font-family: var(--font-heading); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-muted-foreground); }
+    .tabs {
+      display: flex; gap: 4px; padding: 4px;
+      background: rgba(39, 47, 66, 0.65);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 10px;
+    }
+    .tab {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 8px 14px;
+      border-radius: 7px; text-decoration: none;
+      color: var(--color-muted-foreground);
+      font-size: 15px; font-weight: 600; white-space: nowrap;
+      transition: background var(--transition), color var(--transition);
+    }
+    .tab:hover { color: var(--color-foreground); background: rgba(148, 163, 184, 0.08); }
+    .tab[aria-current="page"] { background: var(--color-primary); color: var(--color-foreground); box-shadow: var(--shadow-sm); }
+    .tab-count {
+      font-family: var(--font-heading); font-size: 12px; font-weight: 600;
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: var(--color-accent-soft); color: #86EFAC;
+      display: inline-grid; place-items: center;
+    }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .ext-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 44px; padding: 0 10px; border-radius: var(--radius-md);
+      color: var(--color-muted-foreground); text-decoration: none; font-size: 14px;
+      transition: color var(--transition), background var(--transition);
+    }
+    .ext-link:hover { color: var(--color-foreground); background: rgba(148, 163, 184, 0.08); }
+
+    /* ===== Layout ===== */
+    .page { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 24px 24px 48px; }
+
+    /* ===== Toolbar ===== */
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+      padding: 16px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-lg);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field > label {
+      font-family: var(--font-heading); font-size: 12px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-foreground);
+    }
+    .field-search { flex: 1 1 280px; }
+    .field-version { flex: 0 1 140px; }
+    .field-loader { flex: 0 1 150px; }
+    .field-sort { flex: 0 1 150px; }
+    .search-wrap { position: relative; }
+    .search-wrap > .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-muted-foreground); pointer-events: none; }
+    .control {
+      width: 100%; height: 44px; padding: 0 12px;
+      background: var(--color-background);
+      color: var(--color-foreground);
+      border: 1px solid var(--color-control-border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .control:hover:not(:disabled) { border-color: #94A3B8; }
+    .control:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
+    .control::placeholder { color: #7C8AA0; opacity: 1; }
+    .control:disabled { opacity: 0.55; }
+    .search-input { padding-left: 38px; }
+    .select {
+      appearance: none; -webkit-appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    .select option { background: var(--color-card); color: var(--color-foreground); }
+
+    /* ===== Status strip ===== */
+    .status-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .stat {
+      min-width: 0; padding: 10px 14px;
+      background: rgba(27, 35, 54, 0.6);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-md);
+    }
+    .stat-label { font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-muted-foreground); }
+    .stat-value { margin-top: 2px; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value.mono { font-family: var(--font-heading); font-variant-numeric: tabular-nums; }
+    .stat-value.ok { color: #86EFAC; }
+
+    /* ===== Results header ===== */
+    .results-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 24px 4px 14px; }
+    .results-head h1 { margin: 0; font-size: 22px; line-height: 1.3; letter-spacing: -0.01em; }
+    .results-meta { display: inline-flex; align-items: center; gap: 8px; color: var(--color-muted-foreground); font-size: 14px; }
+    .view { scroll-margin-top: 92px; }
+
+    /* ===== Mod grid & cards ===== */
+    .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 16px; }
+    #searchBody { transition: opacity var(--transition); }
+    #searchBody.is-refreshing { opacity: 0.55; pointer-events: none; }
+    .mod-card {
+      display: flex; gap: 14px; padding: 16px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-lg);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .mod-card:hover { border-color: rgba(34, 197, 94, 0.42); box-shadow: var(--shadow-md); }
+    .mod-logo {
+      position: relative; flex: 0 0 auto;
+      width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
+      display: grid; place-items: center;
+      background: var(--color-muted);
+      border: 1px solid var(--color-border-subtle);
+      color: var(--color-muted-foreground);
+      font-family: var(--font-heading); font-weight: 700; font-size: 24px;
+    }
+    .mod-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mod-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .mod-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .mod-name { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; min-width: 0; }
+    .mod-name .link-btn {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .link-btn {
+      background: none; border: none; padding: 0; margin: 0;
+      color: inherit; font: inherit; text-align: left; cursor: pointer;
+    }
+    .link-btn:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+    .mod-author { margin: 0; font-size: 13px; color: var(--color-muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mod-summary {
+      margin: 0; font-size: 14px; line-height: 1.5; color: #CBD5E1;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 42px;
+    }
+    .mod-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 4px; font-size: 13px; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+    .mod-meta span { display: inline-flex; align-items: center; gap: 5px; }
+    .mod-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+    /* ===== Buttons & icon buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 10px 18px;
+      border-radius: var(--radius-md); border: 1px solid transparent;
+      font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+      text-decoration: none; cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--color-accent); color: var(--color-on-accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--color-accent-hover); box-shadow: 0 0 18px rgba(34, 197, 94, 0.28); }
+    .btn-secondary { background: transparent; color: var(--color-foreground); border-color: var(--color-control-border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--color-primary); border-color: #94A3B8; }
+    .btn-ghost { background: transparent; color: var(--color-muted-foreground); border-color: transparent; }
+    .btn-ghost:hover:not(:disabled) { color: var(--color-foreground); background: rgba(148, 163, 184, 0.1); }
+    .btn-danger-ghost { background: transparent; color: #FCA5A5; border-color: transparent; }
+    .btn-danger-ghost:hover:not(:disabled) { background: var(--color-danger-soft); color: #FECACA; }
+    .btn-sm { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+    .icon-btn {
+      width: 44px; height: 44px; flex: 0 0 auto;
+      display: inline-grid; place-items: center;
+      border-radius: var(--radius-md);
+      background: transparent; border: 1px solid transparent;
+      color: var(--color-muted-foreground);
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+    .icon-btn:hover:not(:disabled) { background: rgba(148, 163, 184, 0.1); color: var(--color-foreground); }
+    .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .fav-btn:hover:not(:disabled) { color: #86EFAC; }
+    .fav-btn[aria-pressed="true"] { color: var(--color-accent); background: var(--color-accent-soft); }
+    .fav-btn[aria-pressed="true"] svg { fill: currentColor; }
+
+    /* ===== Spinner & skeleton ===== */
+    .spinner {
+      display: inline-block; width: 16px; height: 16px; flex: 0 0 auto;
+      border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+      animation: spin 700ms linear infinite;
+    }
+    .spinner-xs { width: 12px; height: 12px; border-width: 1.5px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .skel {
+      border-radius: var(--radius-sm);
+      background: linear-gradient(90deg, #222B40 25%, #2C3853 37%, #222B40 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.5s ease infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    .skel-card {
+      display: flex; gap: 14px; padding: 16px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-lg);
+    }
+    .skel-logo { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 10px; }
+    .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 9px; padding-top: 2px; }
+    .skel-line { height: 12px; }
+    .skel-block { height: 120px; margin-top: 12px; border-radius: var(--radius-md); }
+    .w-35 { width: 35%; } .w-40 { width: 40%; } .w-45 { width: 45%; } .w-60 { width: 60%; }
+    .w-70 { width: 70%; } .w-80 { width: 80%; } .w-85 { width: 85%; } .w-95 { width: 95%; }
+
+    /* ===== State blocks ===== */
+    .state {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+      padding: 48px 24px;
+      background: rgba(27, 35, 54, 0.45);
+      border: 1px dashed var(--color-control-border);
+      border-radius: var(--radius-lg);
+    }
+    .state-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: var(--color-accent-soft); color: var(--color-accent);
+    }
+    .state-icon-error { background: var(--color-danger-soft); color: #FCA5A5; }
+    .state h2 { margin: 4px 0 0; font-size: 19px; line-height: 1.35; }
+    .state p { margin: 0; max-width: 560px; font-size: 15px; color: var(--color-muted-foreground); }
+    .state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+
+    /* ===== Pager ===== */
+    .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; }
+    .pager-info { font-family: var(--font-heading); font-size: 13px; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+
+    /* ===== Favorites ===== */
+    .batch-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+      padding: 14px 16px; margin-bottom: 14px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-lg);
+    }
+    .batch-info { flex: 1 1 300px; min-width: 0; font-size: 14px; color: var(--color-muted-foreground); }
+    .batch-info strong { color: var(--color-foreground); font-family: var(--font-heading); font-weight: 600; }
+    .batch-hint { margin: 4px 0 0; font-size: 13px; }
+    .batch-warn { margin: 6px 0 0; font-size: 13px; color: #FCD34D; }
+    .batch-progress { margin: 6px 0 0; font-size: 13px; color: #86EFAC; }
+    .batch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .fav-list { display: flex; flex-direction: column; gap: 10px; }
+    .fav-item {
+      display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-lg);
+    }
+    .fav-item .mod-logo { width: 52px; height: 52px; font-size: 20px; }
+    .fav-main { flex: 1; min-width: 0; }
+    .fav-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .fav-name { font-size: 16px; font-weight: 600; }
+    .chip-muted { font-size: 13px; color: var(--color-muted-foreground); }
+    .fav-summary { margin: 3px 0 0; font-size: 14px; color: #CBD5E1; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .fav-status { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+    .fav-status:empty { display: none; }
+    .fav-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 13px; font-weight: 500; line-height: 1.4;
+      border: 1px solid transparent; overflow-wrap: anywhere;
+    }
+    .status-pill.resolving, .status-pill.downloading { background: rgba(148, 163, 184, 0.12); color: #E2E8F0; border-color: rgba(148, 163, 184, 0.28); }
+    .status-pill.ok { background: var(--color-accent-soft); color: #86EFAC; border-color: rgba(34, 197, 94, 0.32); }
+    .status-pill.missing { background: var(--color-warn-soft); color: #FCD34D; border-color: rgba(245, 158, 11, 0.32); }
+    .status-pill.error { background: var(--color-danger-soft); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.32); }
+
+    /* ===== Dialogs ===== */
+    dialog.dialog {
+      position: fixed; inset: 0; margin: auto;
+      width: min(820px, calc(100vw - 32px));
+      height: fit-content;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
+      padding: 0;
+      background: var(--color-card);
+      color: var(--color-foreground);
+      border: 1px solid var(--color-control-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      overflow: hidden;
+    }
+    dialog.dialog[open] { display: flex; flex-direction: column; animation: dialog-in 160ms ease; }
+    dialog.dialog::backdrop { background: rgba(2, 6, 23, 0.74); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    #detailContent { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+    .dialog-body { padding: 4px 20px 20px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+
+    /* Detail dialog */
+    .detail-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--color-border-subtle); }
+    .detail-head-main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; }
+    .detail-head .mod-logo { width: 56px; height: 56px; font-size: 22px; }
+    .detail-titles { flex: 1; min-width: 0; }
+    .detail-titles h2 { margin: 0; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+    .detail-head-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
+    .detail-body { padding-top: 16px; }
+    .detail-summary { margin: 0 0 8px; font-size: 15px; color: #E2E8F0; }
+    .detail-desc { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: var(--color-muted-foreground); white-space: pre-line; overflow-wrap: anywhere; }
+    .detail-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .link-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 36px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(39, 47, 66, 0.55);
+      border: 1px solid var(--color-border-subtle);
+      color: var(--color-foreground); text-decoration: none; font-size: 13px; font-weight: 500;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .link-chip:hover { border-color: rgba(34, 197, 94, 0.45); color: #86EFAC; }
+    .detail-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 18px; font-size: 14px; color: var(--color-muted-foreground); }
+    .detail-stats strong { color: var(--color-foreground); font-family: var(--font-heading); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .detail-files h3 { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
+    .detail-files h3 .muted { font-family: var(--font-heading); font-size: 13px; font-weight: 500; }
+    .file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .file-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px;
+      background: var(--color-background);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-md);
+    }
+    .file-main { flex: 1; min-width: 0; }
+    .file-title { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+    .file-sub { margin-top: 3px; font-family: var(--font-heading); font-size: 12px; color: var(--color-muted-foreground); overflow-wrap: anywhere; }
+    .release-chip {
+      flex: 0 0 auto; display: inline-grid; place-items: center;
+      width: 22px; height: 22px; border-radius: 6px;
+      font-family: var(--font-heading); font-size: 12px; font-weight: 700;
+    }
+    .rel-1 { background: var(--color-accent-soft); color: #86EFAC; }
+    .rel-2 { background: var(--color-warn-soft); color: #FCD34D; }
+    .rel-3 { background: rgba(148, 163, 184, 0.14); color: #CBD5E1; }
+    .files-empty { margin: 0; padding: 16px; border: 1px dashed var(--color-control-border); border-radius: var(--radius-md); font-size: 14px; color: var(--color-muted-foreground); }
+    .files-loading { display: flex; flex-direction: column; gap: 8px; }
+    .inline-error {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 12px; padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--color-danger-soft); color: #FECACA;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-size: 14px;
+    }
+    .inline-error .link-btn { color: #FFFFFF; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ===== Toast ===== */
+    .toast-region {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      width: min(480px, calc(100vw - 32px)); pointer-events: none;
+    }
+    .toast {
+      max-width: 100%; padding: 10px 16px; border-radius: var(--radius-md);
+      background: #E2E8F0; color: #0F172A;
+      font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg);
+      animation: toast-in 160ms ease;
+      overflow-wrap: anywhere;
+    }
+    .toast-error { background: #FEE2E2; color: #7F1D1D; }
+    .toast-out { opacity: 0; transform: translateY(4px); transition: opacity 200ms ease, transform 200ms ease; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ===== Footer ===== */
+    .footer { border-top: 1px solid var(--color-border-subtle); margin-top: auto; }
+    .footer-inner {
+      max-width: var(--maxw); margin: 0 auto; padding: 18px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px;
+      font-size: 13px; color: var(--color-muted-foreground);
+    }
+    .footer-inner p { margin: 0; }
+    .footer-inner a { color: var(--color-muted-foreground); text-decoration: underline; text-underline-offset: 2px; }
+    .footer-inner a:hover { color: var(--color-foreground); }
+
+    .noscript-note {
+      margin: 16px 0 0; padding: 12px 16px; border-radius: var(--radius-md);
+      background: var(--color-warn-soft); color: #FDE68A; font-size: 14px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1024px) {
+      .topbar-inner { padding: 10px 20px; }
+      .page { padding: 20px 20px 44px; }
+    }
+    @media (max-width: 860px) {
+      .brand-text span { display: none; }
+      .ext-link span { display: none; }
+      .ext-link { width: 44px; padding: 0; justify-content: center; }
+      .tabs { order: 5; width: 100%; }
+      .tab { flex: 1; min-height: 44px; }
+    }
+    @media (max-width: 760px) {
+      .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .results-head { margin-top: 20px; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 8px 14px; gap: 8px; }
+      .page { padding: 16px 14px 36px; }
+      .toolbar { padding: 14px; }
+      .field { flex: 1 1 100%; }
+      .mod-card { padding: 14px; gap: 12px; }
+      .mod-logo { width: 56px; height: 56px; font-size: 21px; }
+      .fav-item { flex-wrap: wrap; padding: 12px 14px; }
+      .fav-actions { width: 100%; justify-content: flex-end; }
+      .fav-actions .btn { flex: 1 1 auto; }
+      .batch-actions { width: 100%; }
+      .batch-actions .btn-primary { flex: 1 1 auto; }
+      .state { padding: 32px 16px; }
+      .dialog-body { padding: 4px 16px 16px; }
+      .detail-head { padding: 14px 16px 12px; }
+      .detail-head .mod-logo { width: 48px; height: 48px; font-size: 19px; }
+      .footer-inner { padding: 16px 14px; }
+    }
+    @media (max-width: 480px) {
+      .file-row { flex-wrap: wrap; }
+      .file-row > .btn { width: 100%; }
+    }
+
+    /* ===== Reduced motion ===== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#search" aria-label="OneKey Mod Download 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>OneKey</strong>
+          <span>Mod Download</span>
+        </span>
+      </a>
+
+      <nav class="tabs" aria-label="视图切换">
+        <a class="tab" href="#search" data-tab="search" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          搜索模组
+        </a>
+        <a class="tab" href="#favorites" data-tab="favorites">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          收藏夹
+          <span class="tab-count" id="favCount" aria-label="收藏数量">0</span>
+        </a>
+      </nav>
+
+      <div class="topbar-right">
+        <a class="ext-link" href="https://nahidayeah.github.io/Minecraft-Mod-Creator/" target="_blank" rel="noopener" aria-label="打开 Minecraft Mod Creator 站点（新标签页）" title="Minecraft Mod Creator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+          <span>Mod Creator</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <noscript><p class="noscript-note">本站需要启用 JavaScript 才能搜索、收藏和下载模组。</p></noscript>
+
+    <section class="toolbar" aria-label="搜索与下载目标">
+      <form class="field field-search view-search" id="searchForm" role="search">
+        <label for="searchInput">搜索模组</label>
+        <div class="search-wrap">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="searchInput" class="control search-input" type="search" placeholder="输入模组名称，如 Sodium、JEI…" autocomplete="off" spellcheck="false" maxlength="80" aria-label="搜索模组名称">
+        </div>
+      </form>
+
+      <div class="field field-version">
+        <label for="versionSelect">游戏版本</label>
+        <select id="versionSelect" class="control select"></select>
+      </div>
+
+      <div class="field field-loader">
+        <label for="loaderSelect">加载器</label>
+        <select id="loaderSelect" class="control select"></select>
+      </div>
+
+      <div class="field field-sort view-search">
+        <label for="sortSelect">排序</label>
+        <select id="sortSelect" class="control select"></select>
+      </div>
+    </section>
+
+    <section class="status-strip" aria-label="当前状态">
+      <div class="stat"><div class="stat-label">游戏版本</div><div class="stat-value mono" id="statVersion">—</div></div>
+      <div class="stat"><div class="stat-label">加载器</div><div class="stat-value" id="statLoader">—</div></div>
+      <div class="stat"><div class="stat-label">收藏模组</div><div class="stat-value mono" id="statFavs">0 个</div></div>
+      <div class="stat"><div class="stat-label">数据源</div><div class="stat-value ok">Modrinth API</div></div>
+    </section>
+
+    <section id="searchView" class="view" aria-labelledby="searchTitle">
+      <div class="results-head">
+        <h1 id="searchTitle">搜索模组</h1>
+        <div class="results-meta" id="searchMeta" role="status" aria-live="polite"></div>
+      </div>
+      <div id="searchBody"></div>
+      <nav class="pager" id="pager" aria-label="搜索结果分页" hidden>
+        <button class="btn btn-secondary btn-sm" id="prevPageBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+          上一页
+        </button>
+        <span class="pager-info" id="pagerInfo"></span>
+        <button class="btn btn-secondary btn-sm" id="nextPageBtn" type="button">
+          下一页
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </nav>
+    </section>
+
+    <section id="favoritesView" class="view" aria-labelledby="favTitle" hidden>
+      <div class="results-head">
+        <h1 id="favTitle">收藏夹</h1>
+        <div class="results-meta" id="favMeta"></div>
+      </div>
+      <div class="batch-bar" id="batchBar" hidden>
+        <div class="batch-info">
+          <div>下载目标：<strong id="batchTarget">—</strong></div>
+          <p class="batch-hint" id="batchHint">点击“一键下载全部”后，将为每个收藏模组匹配该版本下最新的可下载版本（优先正式版），并逐个触发下载。若浏览器询问“是否允许下载多个文件”，请选择允许。</p>
+          <p class="batch-warn" id="batchWarn" hidden>未限定加载器：将在该游戏版本的版本中取最新版，可能匹配到其他加载器的 jar。建议先在上方选择加载器。</p>
+          <p class="batch-progress" id="batchProgress" role="status" aria-live="polite" hidden></p>
+        </div>
+        <div class="batch-actions">
+          <button class="btn btn-primary" id="batchBtn" type="button" aria-describedby="batchHint"></button>
+          <button class="btn btn-secondary btn-sm" id="stopBatchBtn" type="button" hidden>停止</button>
+          <button class="btn btn-danger-ghost btn-sm" id="clearFavBtn" type="button">清空</button>
+        </div>
+      </div>
+      <div id="favBody"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>非 Modrinth 官方产品 · 数据来自 Modrinth 官方 API · 收藏仅保存在本地浏览器</p>
+      <p>
+        <a href="https://docs.modrinth.com/api/" target="_blank" rel="noopener">Modrinth API 文档 ↗</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://modrinth.com/mods" target="_blank" rel="noopener">Modrinth 模组 ↗</a>
+      </p>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+  <dialog id="detailDialog" class="dialog" aria-labelledby="detailTitle">
+    <div id="detailContent"></div>
+  </dialog>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ===== Constants =====
+    const MR_BASE = 'https://api.modrinth.com/v2';
+    const PAGE_SIZE = 20;
+    const LS = { favorites: 'onekey.favorites', prefs: 'onekey.prefs' };
+
+    const MC_VERSIONS = ["26.4.1","26.4","26.3","26.2","26.1.2","26.1.1","26.1","1.21.11","1.21.10","1.21.9","1.21.8","1.21.7","1.21.6","1.21.5","1.21.4","1.21.3","1.21.2","1.21.1","1.21","1.20.6","1.20.5","1.20.4","1.20.3","1.20.2","1.20.1","1.20","1.19.4","1.19.3","1.19.2","1.19.1","1.19","1.18.2","1.18.1","1.18","1.17.1","1.17","1.16.5","1.16.4","1.16.3","1.16.2","1.16.1","1.16","1.15.2","1.15.1","1.15","1.14.4","1.14.3","1.14.2","1.14.1","1.14","1.13.2","1.13.1","1.13","1.12.2","1.12.1","1.12","1.11.2","1.11.1","1.11","1.10.2","1.10.1","1.10","1.9.4","1.9.3","1.9.2","1.9.1","1.9","1.8.9","1.8.8","1.8.7","1.8.6","1.8.5","1.8.4","1.8.3","1.8.2","1.8.1","1.8","1.7.10","1.7.9","1.7.8","1.7.7","1.7.6","1.7.5","1.7.4","1.7.3","1.7.2","1.6.4","1.6.2","1.6.1","1.5.2","1.5.1","1.4.7","1.4.6","1.4.5","1.4.4","1.4.2","1.3.2","1.3.1","1.2.5","1.2.4","1.2.3","1.2.2","1.2.1","1.1","1.0"];
+
+    const LOADERS = [
+      { value: '', label: '全部加载器' },
+      { value: 'forge', label: 'Forge' },
+      { value: 'fabric', label: 'Fabric' },
+      { value: 'quilt', label: 'Quilt' },
+      { value: 'neoforge', label: 'NeoForge' }
+    ];
+    const SORTS = [
+      { value: 'downloads', label: '下载量' },
+      { value: 'relevance', label: '相关度' },
+      { value: 'follows', label: '关注数' },
+      { value: 'newest', label: '最新发布' },
+      { value: 'updated', label: '最近更新' }
+    ];
+
+    // Lucide-style inline SVG icons (stroke-width 2, consistent family)
+    const ICONS = {
+      search: '<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
+      star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+      x: '<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
+      external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/>',
+      alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      package: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      refresh: '<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
+    };
+
+    // ===== Tiny helpers =====
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    function esc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ESC_MAP[ch]); }
+    function icon(name, size = 18) {
+      return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`;
+    }
+    function safeUrl(raw) {
+      if (!raw) return '';
+      try {
+        const u = new URL(String(raw), location.href);
+        if (u.protocol === 'https:') return u.href;
+        if (u.protocol === 'http:') { u.protocol = 'https:'; return u.href; }
+        return '';
+      } catch { return ''; }
+    }
+    function formatCount(n) {
+      n = Number(n) || 0;
+      if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + ' 亿';
+      if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + ' 万';
+      return n.toLocaleString('zh-CN');
+    }
+    function formatDate(input) {
+      if (!input) return '—';
+      const d = new Date(input);
+      if (Number.isNaN(d.getTime())) return '—';
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+    function formatBytes(n) {
+      n = Number(n) || 0;
+      if (n <= 0) return '—';
+      if (n < 1024) return n + ' B';
+      const units = ['KB', 'MB', 'GB'];
+      let i = -1;
+      do { n /= 1024; i++; } while (n >= 1024 && i < units.length - 1);
+      return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + ' ' + units[i];
+    }
+    function loaderLabel(v) {
+      const found = LOADERS.find(l => l.value === String(v ?? ''));
+      return found ? found.label : '全部加载器';
+    }
+    function markdownToText(md) {
+      if (!md) return '';
+      return String(md)
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/`([^`]*)`/g, '$1')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/^\s*[-*+]\s+/gm, '')
+        .replace(/\*\*|__|\*|_|~~/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function truncateText(text, max) {
+      if (!text) return '';
+      return text.length > max ? text.slice(0, max).trimEnd() + '…' : text;
+    }
+    function prefersReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+    function loadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+    function saveJSON(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+    }
+
+    // ===== Normalizers =====
+    function fromHit(hit) {
+      return {
+        id: String(hit.project_id),
+        slug: String(hit.slug || ''),
+        name: String(hit.title || hit.slug || '未命名模组'),
+        summary: String(hit.description || ''),
+        authors: String(hit.author || ''),
+        logo: safeUrl(hit.icon_url),
+        downloadCount: Number(hit.downloads) || 0,
+        followers: Number(hit.follows) || 0,
+        dateModified: hit.date_modified || '',
+        websiteUrl: safeUrl(`https://modrinth.com/mod/${encodeURIComponent(hit.slug || hit.project_id)}`)
+      };
+    }
+    function fromProject(project, fallback) {
+      const prev = fallback || {};
+      const slug = String(project.slug || prev.slug || project.id);
+      return {
+        id: String(project.id || prev.id),
+        slug,
+        name: String(project.title || prev.name || slug),
+        summary: String(project.description || prev.summary || ''),
+        authors: String(prev.authors || ''),
+        logo: safeUrl(project.icon_url) || prev.logo || '',
+        downloadCount: Number(project.downloads) || Number(prev.downloadCount) || 0,
+        followers: Number(project.followers) || Number(prev.followers) || 0,
+        dateModified: project.updated || prev.dateModified || '',
+        websiteUrl: safeUrl(`https://modrinth.com/mod/${encodeURIComponent(slug)}`),
+        description: String(project.body || ''),
+        links: {
+          sourceUrl: safeUrl(project.source_url),
+          issuesUrl: safeUrl(project.issues_url),
+          wikiUrl: safeUrl(project.wiki_url)
+        }
+      };
+    }
+    function normalizeFavorites(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(f => f && f.id != null && String(f.id) !== '').map(f => ({
+        id: String(f.id),
+        slug: String(f.slug || ''),
+        name: String(f.name || `Mod ${f.id}`),
+        summary: String(f.summary || ''),
+        authors: String(f.authors || ''),
+        logo: safeUrl(f.logo || ''),
+        downloadCount: Number(f.downloadCount) || 0,
+        websiteUrl: safeUrl(f.websiteUrl || (f.slug ? `https://modrinth.com/mod/${encodeURIComponent(f.slug)}` : '')),
+        addedAt: Number(f.addedAt) || Date.now()
+      }));
+    }
+
+    // ===== State =====
+    const prefs = loadJSON(LS.prefs, {}) || {};
+    const state = {
+      view: location.hash === '#favorites' ? 'favorites' : 'search',
+      query: '',
+      gameVersion: MC_VERSIONS.includes(prefs.gameVersion) ? prefs.gameVersion : MC_VERSIONS[0],
+      loader: LOADERS.some(l => l.value === String(prefs.loader ?? '')) ? String(prefs.loader ?? '') : '',
+      sortIndex: SORTS.some(s => s.value === prefs.sortIndex) ? prefs.sortIndex : 'downloads',
+      index: 0,
+      totalCount: 0,
+      results: [],
+      loading: false,
+      error: null,
+      searchReqId: 0,
+      searchAbort: null,
+      favorites: normalizeFavorites(loadJSON(LS.favorites, [])),
+      favStatus: {},
+      batchRunning: false,
+      batchCancel: false,
+      batchDone: 0,
+      batchTotal: 0,
+      detail: null,
+      detailToken: 0
+    };
+
+    // ===== DOM refs =====
+    const el = {
+      favCount: $('#favCount'),
+      searchView: $('#searchView'),
+      favoritesView: $('#favoritesView'),
+      searchForm: $('#searchForm'),
+      searchInput: $('#searchInput'),
+      versionSelect: $('#versionSelect'),
+      loaderSelect: $('#loaderSelect'),
+      sortSelect: $('#sortSelect'),
+      statVersion: $('#statVersion'),
+      statLoader: $('#statLoader'),
+      statFavs: $('#statFavs'),
+      searchMeta: $('#searchMeta'),
+      searchBody: $('#searchBody'),
+      pager: $('#pager'),
+      pagerInfo: $('#pagerInfo'),
+      prevPageBtn: $('#prevPageBtn'),
+      nextPageBtn: $('#nextPageBtn'),
+      favMeta: $('#favMeta'),
+      batchBar: $('#batchBar'),
+      batchTarget: $('#batchTarget'),
+      batchWarn: $('#batchWarn'),
+      batchProgress: $('#batchProgress'),
+      batchBtn: $('#batchBtn'),
+      stopBatchBtn: $('#stopBatchBtn'),
+      clearFavBtn: $('#clearFavBtn'),
+      favBody: $('#favBody'),
+      toastRegion: $('#toastRegion'),
+      detailDialog: $('#detailDialog'),
+      detailContent: $('#detailContent')
+    };
+
+    // ===== API layer =====
+    class ApiError extends Error {
+      constructor(message, status = 0) { super(message); this.name = 'ApiError'; this.status = status; }
+    }
+
+    async function mrFetch(path, { signal } = {}) {
+      let res;
+      try {
+        res = await fetch(MR_BASE + path, { headers: { Accept: 'application/json' }, signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw err;
+        throw new ApiError('网络请求失败，无法连接 api.modrinth.com，请检查网络后重试', -1);
+      }
+      if (!res.ok) {
+        if (res.status === 429) throw new ApiError('请求过于频繁，请稍后再试（429）', 429);
+        if (res.status === 404) throw new ApiError('未找到该模组（404）', 404);
+        if (res.status >= 500) throw new ApiError(`Modrinth 服务暂时不可用（HTTP ${res.status}）`, res.status);
+        throw new ApiError(`请求失败（HTTP ${res.status}）`, res.status);
+      }
+      try { return await res.json(); } catch { throw new ApiError('响应数据解析失败', res.status); }
+    }
+
+    // ===== Favorites helpers =====
+    function isFav(id) { return state.favorites.some(f => f.id === String(id)); }
+    function findModById(id) {
+      id = String(id);
+      if (state.detail?.mod && String(state.detail.mod.id) === id) return state.detail.mod;
+      return state.results.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
+    }
+    function favoriteSnapshot(mod) {
+      return {
+        id: String(mod.id),
+        slug: String(mod.slug || ''),
+        name: String(mod.name || `Mod ${mod.id}`),
+        summary: String(mod.summary || ''),
+        authors: String(mod.authors || ''),
+        logo: safeUrl(mod.logo || ''),
+        downloadCount: Number(mod.downloadCount) || 0,
+        websiteUrl: safeUrl(mod.websiteUrl || ''),
+        addedAt: Date.now()
+      };
+    }
+    function saveFavorites() { saveJSON(LS.favorites, state.favorites); }
+    function savePrefs() {
+      saveJSON(LS.prefs, { gameVersion: state.gameVersion, loader: state.loader, sortIndex: state.sortIndex });
+    }
+
+    // ===== Toasts =====
+    function toast(message, kind = 'info') {
+      const node = document.createElement('div');
+      node.className = 'toast' + (kind === 'error' ? ' toast-error' : '');
+      node.textContent = message;
+      el.toastRegion.appendChild(node);
+      while (el.toastRegion.children.length > 3) el.toastRegion.firstElementChild.remove();
+      setTimeout(() => {
+        node.classList.add('toast-out');
+        setTimeout(() => node.remove(), 220);
+      }, 3600);
+    }
+
+    // ===== Chrome updates =====
+    function updateAllChrome() {
+      el.statVersion.textContent = state.gameVersion;
+      el.statLoader.textContent = loaderLabel(state.loader);
+      el.statFavs.textContent = `${state.favorites.length} 个`;
+      el.favCount.textContent = String(state.favorites.length);
+      el.batchTarget.textContent = `${state.gameVersion} · ${loaderLabel(state.loader)}`;
+      el.batchWarn.hidden = state.loader !== '';
+      syncFavButtons();
+    }
+    function syncFavButtons() {
+      $$('[data-action="fav"], [data-action="fav-detail"]').forEach(btn => {
+        const id = String(btn.dataset.modId);
+        const fav = isFav(id);
+        const mod = findModById(id);
+        const name = mod?.name || `Mod ${id}`;
+        btn.setAttribute('aria-pressed', String(fav));
+        btn.setAttribute('aria-label', (fav ? '取消收藏 ' : '收藏 ') + name);
+        btn.title = fav ? '取消收藏' : '收藏';
+      });
+      el.favCount.textContent = String(state.favorites.length);
+      el.statFavs.textContent = `${state.favorites.length} 个`;
+    }
+
+    // ===== Search =====
+    function updateSearchMeta() {
+      if (state.error) { el.searchMeta.textContent = ''; return; }
+      if (state.loading && !state.results.length) {
+        el.searchMeta.innerHTML = '<span class="spinner spinner-xs" aria-hidden="true"></span> 正在搜索…';
+        return;
+      }
+      const total = state.totalCount || state.results.length;
+      const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const page = Math.floor(state.index / PAGE_SIZE) + 1;
+      const bits = [`共 ${total.toLocaleString('zh-CN')} 个模组`];
+      if (total > PAGE_SIZE) bits.push(`第 ${page} / ${pages} 页`);
+      if (state.loading) bits.push('更新中…');
+      el.searchMeta.textContent = bits.join(' · ');
+    }
+
+    function skeletonGrid(count = 8) {
+      let html = '<div class="mod-grid" aria-hidden="true">';
+      for (let i = 0; i < count; i++) {
+        html += `<div class="skel-card"><div class="skel skel-logo"></div><div class="skel-lines"><div class="skel skel-line w-60"></div><div class="skel skel-line w-35"></div><div class="skel skel-line w-95"></div><div class="skel skel-line w-80"></div><div class="skel skel-line w-45"></div></div></div>`;
+      }
+      return html + '</div>';
+    }
+
+    function errorStateHtml(err) {
+      return `
+      <div class="state state-error" role="alert">
+        <div class="state-icon state-icon-error" aria-hidden="true">${icon('alert', 26)}</div>
+        <h2>加载失败</h2>
+        <p>${esc(err?.message || '发生未知错误')}</p>
+        <div class="state-actions">
+          <button class="btn btn-secondary" type="button" data-action="retry-search">${icon('refresh', 18)} 重试</button>
+        </div>
+      </div>`;
+    }
+
+    function emptyStateHtml() {
+      return `
+      <div class="state">
+        <div class="state-icon" aria-hidden="true">${icon('search', 26)}</div>
+        <h2>没有找到匹配的模组</h2>
+        <p>试试更换关键词，或把加载器放宽为“全部加载器”，再搜索一次。</p>
+        <div class="state-actions">
+          <button class="btn btn-secondary" type="button" data-action="reset-filters">${icon('refresh', 18)} 重置筛选条件</button>
+        </div>
+      </div>`;
+    }
+
+    function modCardHtml(mod) {
+      const id = mod.id;
+      const fav = isFav(id);
+      const name = mod.name;
+      const logo = mod.logo;
+      const fallback = (name.trim()[0] || '?').toUpperCase();
+      return `
+      <article class="mod-card" data-mod-id="${esc(id)}">
+        <div class="mod-logo" aria-hidden="true">
+          <span>${esc(fallback)}</span>
+          ${logo ? `<img src="${esc(logo)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ''}
+        </div>
+        <div class="mod-body">
+          <div class="mod-head">
+            <h3 class="mod-name"><button class="link-btn" type="button" data-action="detail" data-mod-id="${esc(id)}">${esc(name)}</button></h3>
+            <button class="icon-btn fav-btn" type="button" data-action="fav" data-mod-id="${esc(id)}" aria-pressed="${fav}" aria-label="${esc((fav ? '取消收藏 ' : '收藏 ') + name)}" title="${fav ? '取消收藏' : '收藏'}">${icon('star', 20)}</button>
+          </div>
+          <p class="mod-author">by ${esc(mod.authors || '未知作者')}</p>
+          <p class="mod-summary">${esc(mod.summary || '暂无简介')}</p>
+          <div class="mod-meta">
+            <span>${icon('download', 15)} ${esc(formatCount(mod.downloadCount))}</span>
+            <span>${icon('clock', 15)} ${esc(formatDate(mod.dateModified))}</span>
+          </div>
+          <div class="mod-actions">
+            <button class="btn btn-secondary btn-sm" type="button" data-action="detail" data-mod-id="${esc(id)}">${icon('package', 16)} 查看版本</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderSearch() {
+      const body = el.searchBody;
+      body.classList.remove('is-refreshing');
+      el.searchView.setAttribute('aria-busy', state.loading ? 'true' : 'false');
+
+      if (state.error) {
+        body.innerHTML = errorStateHtml(state.error);
+        el.pager.hidden = true;
+        updateSearchMeta();
+        return;
+      }
+      if (state.loading && !state.results.length) {
+        body.innerHTML = skeletonGrid(8);
+        el.pager.hidden = true;
+        updateSearchMeta();
+        return;
+      }
+      if (!state.results.length) {
+        body.innerHTML = emptyStateHtml();
+        el.pager.hidden = true;
+        updateSearchMeta();
+        return;
+      }
+
+      body.innerHTML = `<div class="mod-grid">${state.results.map(modCardHtml).join('')}</div>`;
+      const total = state.totalCount || state.results.length;
+      const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const page = Math.floor(state.index / PAGE_SIZE) + 1;
+      el.pager.hidden = pages <= 1;
+      el.pagerInfo.textContent = `第 ${page} / ${pages} 页`;
+      el.prevPageBtn.disabled = state.index <= 0 || state.loading;
+      el.nextPageBtn.disabled = page >= pages || state.loading;
+      updateSearchMeta();
+    }
+
+    function buildSearchParams() {
+      const facets = [['project_type:mod']];
+      if (state.gameVersion) facets.push([`versions:${state.gameVersion}`]);
+      if (state.loader) facets.push([`categories:${state.loader}`]);
+      const params = new URLSearchParams();
+      if (state.query) params.set('query', state.query);
+      params.set('facets', JSON.stringify(facets));
+      params.set('index', state.sortIndex);
+      params.set('limit', String(PAGE_SIZE));
+      params.set('offset', String(state.index));
+      return params;
+    }
+
+    async function runSearch({ resetPage = false } = {}) {
+      if (resetPage) state.index = 0;
+      if (state.searchAbort) state.searchAbort.abort();
+      const controller = new AbortController();
+      state.searchAbort = controller;
+      const reqId = ++state.searchReqId;
+      state.loading = true;
+      state.error = null;
+
+      if (state.results.length) {
+        el.searchBody.classList.add('is-refreshing');
+        el.searchView.setAttribute('aria-busy', 'true');
+        el.prevPageBtn.disabled = true;
+        el.nextPageBtn.disabled = true;
+        updateSearchMeta();
+      } else {
+        renderSearch();
+      }
+
+      try {
+        const json = await mrFetch('/search?' + buildSearchParams().toString(), { signal: controller.signal });
+        if (reqId !== state.searchReqId) return;
+        const hits = Array.isArray(json?.hits) ? json.hits : [];
+        state.results = hits.map(fromHit);
+        state.totalCount = Number(json?.total_hits) || state.results.length;
+        state.loading = false;
+        state.searchAbort = null;
+        renderSearch();
+      } catch (err) {
+        if (err?.name === 'AbortError' || reqId !== state.searchReqId) return;
+        state.loading = false;
+        state.searchAbort = null;
+        state.error = err instanceof ApiError ? err : new ApiError('搜索失败，请稍后重试', 0);
+        state.results = [];
+        state.totalCount = 0;
+        renderSearch();
+      }
+    }
+
+    function resetFilters() {
+      state.query = '';
+      el.searchInput.value = '';
+      state.loader = '';
+      el.loaderSelect.value = '';
+      state.sortIndex = 'downloads';
+      el.sortSelect.value = 'downloads';
+      savePrefs();
+      updateAllChrome();
+      renderFavorites();
+      runSearch({ resetPage: true });
+    }
+
+    // ===== Favorites =====
+    function statusPillHtml(status) {
+      if (!status) return '';
+      const spin = (status.kind === 'resolving' || status.kind === 'downloading') ? '<span class="spinner spinner-xs" aria-hidden="true"></span>' : '';
+      return `<span class="status-pill ${esc(status.kind)}">${spin}${esc(status.text)}</span>`;
+    }
+
+    function setFavStatus(id, status) {
+      id = String(id);
+      if (status) state.favStatus[id] = status; else delete state.favStatus[id];
+      const node = el.favBody.querySelector(`[data-fav-status="${id}"]`);
+      if (node) node.innerHTML = statusPillHtml(status);
+    }
+
+    function favItemHtml(fav) {
+      const logo = fav.logo;
+      const fallback = (fav.name.trim()[0] || '?').toUpperCase();
+      const status = state.favStatus[fav.id];
+      const busy = state.batchRunning;
+      return `
+      <article class="fav-item" data-mod-id="${esc(fav.id)}">
+        <div class="mod-logo" aria-hidden="true">
+          <span>${esc(fallback)}</span>
+          ${logo ? `<img src="${esc(logo)}" alt="" width="52" height="52" loading="lazy" decoding="async">` : ''}
+        </div>
+        <div class="fav-main">
+          <div class="fav-title-row">
+            <button class="link-btn fav-name" type="button" data-action="detail" data-mod-id="${esc(fav.id)}">${esc(fav.name)}</button>
+            ${fav.authors ? `<span class="chip-muted">by ${esc(fav.authors)}</span>` : ''}
+          </div>
+          ${fav.summary ? `<p class="fav-summary">${esc(fav.summary)}</p>` : ''}
+          <div class="fav-status" data-fav-status="${esc(fav.id)}">${statusPillHtml(status)}</div>
+        </div>
+        <div class="fav-actions">
+          <button class="btn btn-secondary btn-sm" type="button" data-action="fav-download" data-mod-id="${esc(fav.id)}" ${busy ? 'disabled' : ''}>${icon('download', 16)} 下载匹配版本</button>
+          <button class="icon-btn" type="button" data-action="fav-remove" data-mod-id="${esc(fav.id)}" aria-label="移除 ${esc(fav.name)}" title="移除" ${busy ? 'disabled' : ''}>${icon('trash', 18)}</button>
+        </div>
+      </article>`;
+    }
+
+    function renderFavorites() {
+      const favs = state.favorites;
+      el.favMeta.textContent = favs.length
+        ? `共 ${favs.length} 个模组 · 目标版本 ${state.gameVersion} · ${loaderLabel(state.loader)}`
+        : '';
+      el.batchBar.hidden = !favs.length;
+      el.batchTarget.textContent = `${state.gameVersion} · ${loaderLabel(state.loader)}`;
+      el.batchWarn.hidden = state.loader !== '';
+      el.clearFavBtn.disabled = state.batchRunning;
+      el.stopBatchBtn.hidden = !state.batchRunning;
+      el.stopBatchBtn.disabled = false;
+      el.batchProgress.hidden = !state.batchRunning;
+      el.versionSelect.disabled = state.batchRunning;
+      el.loaderSelect.disabled = state.batchRunning;
+
+      if (state.batchRunning) {
+        el.batchBtn.disabled = true;
+        el.batchBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>正在下载 ${Math.min(state.batchDone, state.batchTotal)}/${state.batchTotal}…</span>`;
+        el.batchProgress.textContent = `正在处理第 ${Math.min(state.batchDone + 1, state.batchTotal)} / ${state.batchTotal} 个模组…（先匹配版本，再逐个触发下载）`;
+      } else {
+        el.batchBtn.disabled = !favs.length;
+        el.batchBtn.innerHTML = `${icon('download', 18)}<span>一键下载全部（${favs.length}）</span>`;
+        el.batchProgress.textContent = '';
+      }
+
+      if (!favs.length) {
+        el.favBody.innerHTML = `
+        <div class="state">
+          <div class="state-icon" aria-hidden="true">${icon('star', 26)}</div>
+          <h2>还没有收藏任何模组</h2>
+          <p>在“搜索模组”里点星标按钮收藏模组，然后回到这里选择游戏版本与加载器，一键下载全部匹配的版本。</p>
+          <div class="state-actions">
+            <button class="btn btn-primary" type="button" data-action="goto-search">${icon('search', 18)} 去搜索模组</button>
+          </div>
+        </div>`;
+        return;
+      }
+      el.favBody.innerHTML = `<div class="fav-list">${favs.map(favItemHtml).join('')}</div>`;
+    }
+
+    function toggleFavorite(modOrId) {
+      const id = String(typeof modOrId === 'object' ? modOrId.id : modOrId);
+      const idx = state.favorites.findIndex(f => f.id === id);
+      if (idx >= 0) {
+        const removed = state.favorites[idx];
+        state.favorites.splice(idx, 1);
+        delete state.favStatus[id];
+        toast(`已取消收藏「${removed.name}」`);
+      } else {
+        const mod = typeof modOrId === 'object' ? modOrId : findModById(id);
+        if (!mod) return;
+        state.favorites.unshift(favoriteSnapshot(mod));
+        toast(`已收藏「${mod.name || `Mod ${id}`}」`);
+      }
+      saveFavorites();
+      syncFavButtons();
+      renderFavorites();
+    }
+
+    function removeFavorite(id) {
+      if (state.batchRunning) return;
+      id = String(id);
+      const idx = state.favorites.findIndex(f => f.id === id);
+      if (idx < 0) return;
+      const removed = state.favorites[idx];
+      state.favorites.splice(idx, 1);
+      delete state.favStatus[id];
+      saveFavorites();
+      syncFavButtons();
+      renderFavorites();
+      toast(`已移除「${removed.name}」`);
+      if (state.detail?.id === id) renderDetail();
+    }
+
+    function clearFavorites() {
+      if (state.batchRunning || !state.favorites.length) return;
+      if (!window.confirm('确定清空收藏夹？此操作不可撤销。')) return;
+      state.favorites = [];
+      state.favStatus = {};
+      saveFavorites();
+      syncFavButtons();
+      renderFavorites();
+      toast('收藏夹已清空');
+      if (el.detailDialog.open && state.detail) renderDetail();
+    }
+
+    // ===== Download resolution =====
+    function triggerAnchorDownload(url, fileName) {
+      const a = document.createElement('a');
+      a.href = url;
+      if (fileName) a.download = fileName;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 1000);
+    }
+
+    function versionFile(version) {
+      if (!version || !Array.isArray(version.files) || !version.files.length) return null;
+      return version.files.find(f => f && f.primary) || version.files[0];
+    }
+
+    function pickVersion(versions, { version, loader }) {
+      const list = (Array.isArray(versions) ? versions : [])
+        .filter(v => v && Array.isArray(v.game_versions) && v.game_versions.includes(version))
+        .filter(v => !loader || (Array.isArray(v.loaders) && v.loaders.includes(loader)))
+        .filter(v => !!versionFile(v) && !!safeUrl(versionFile(v).url))
+        .sort((a, b) => new Date(b.date_published || 0) - new Date(a.date_published || 0));
+      if (!list.length) return null;
+      return list.find(v => v.version_type === 'release') || list.find(v => v.version_type === 'beta') || list[0];
+    }
+
+    async function resolveModFile(mod, target) {
+      const params = new URLSearchParams();
+      params.set('game_versions', JSON.stringify([target.version]));
+      if (target.loader) params.set('loaders', JSON.stringify([target.loader]));
+      let versions;
+      try {
+        versions = await mrFetch(`/project/${encodeURIComponent(String(mod.id))}/version?${params.toString()}`);
+      } catch (err) {
+        return { kind: 'error', message: err?.message || '获取版本列表失败' };
+      }
+      const pick = pickVersion(versions, target);
+      if (!pick) return { kind: 'missing' };
+      const file = versionFile(pick);
+      return { kind: 'ok', version: pick, file, url: safeUrl(file.url) };
+    }
+
+    function versionDisplayName(version, file) {
+      return (version && (version.name || version.version_number)) || (file && file.filename) || '文件';
+    }
+
+    async function downloadOneFav(modId) {
+      if (state.batchRunning) return;
+      const fav = state.favorites.find(f => f.id === String(modId));
+      if (!fav) return;
+      const target = { version: state.gameVersion, loader: state.loader };
+      setFavStatus(fav.id, { kind: 'resolving', text: '匹配版本中…' });
+      const r = await resolveModFile(fav, target);
+      if (r.kind === 'ok') {
+        triggerAnchorDownload(r.url, r.file.filename);
+        setFavStatus(fav.id, { kind: 'ok', text: `已触发下载 · ${versionDisplayName(r.version, r.file)}` });
+        toast(`开始下载：${r.file.filename || fav.name}`);
+      } else if (r.kind === 'missing') {
+        setFavStatus(fav.id, { kind: 'missing', text: `没有 ${target.version}${target.loader ? ' · ' + loaderLabel(target.loader) : ''} 的匹配版本` });
+      } else {
+        setFavStatus(fav.id, { kind: 'error', text: r.message || '获取失败' });
+      }
+    }
+
+    async function startBatch() {
+      if (state.batchRunning) return;
+      const ids = state.favorites.map(f => f.id);
+      if (!ids.length) return;
+      const target = { version: state.gameVersion, loader: state.loader };
+      const targetLabel = `${target.version}${target.loader ? ' · ' + loaderLabel(target.loader) : ''}`;
+      state.batchRunning = true;
+      state.batchCancel = false;
+      state.batchDone = 0;
+      state.batchTotal = ids.length;
+      state.favStatus = {};
+      renderFavorites();
+      let ok = 0, skipped = 0, failed = 0;
+      for (let i = 0; i < ids.length; i++) {
+        if (state.batchCancel) break;
+        const fav = state.favorites.find(f => f.id === ids[i]);
+        if (!fav) { state.batchDone = i + 1; continue; }
+        state.batchDone = i;
+        updateBatchProgress();
+        setFavStatus(fav.id, { kind: 'resolving', text: '匹配版本中…' });
+        const r = await resolveModFile(fav, target);
+        if (r.kind === 'ok') {
+          setFavStatus(fav.id, { kind: 'downloading', text: '触发下载…' });
+          triggerAnchorDownload(r.url, r.file.filename);
+          ok++;
+          setFavStatus(fav.id, { kind: 'ok', text: `已触发下载 · ${versionDisplayName(r.version, r.file)}` });
+          await sleep(480);
+        } else if (r.kind === 'missing') {
+          skipped++;
+          setFavStatus(fav.id, { kind: 'missing', text: `没有 ${targetLabel} 的匹配版本` });
+        } else {
+          failed++;
+          setFavStatus(fav.id, { kind: 'error', text: r.message || '获取失败' });
+        }
+        state.batchDone = i + 1;
+        updateBatchProgress();
+      }
+      const cancelled = state.batchCancel;
+      state.batchRunning = false;
+      state.batchCancel = false;
+      renderFavorites();
+      toast(cancelled
+        ? `已停止：成功 ${ok}，跳过 ${skipped}，失败 ${failed}`
+        : `批量下载完成：成功 ${ok}，跳过 ${skipped}，失败 ${failed}`);
+    }
+
+    function updateBatchProgress() {
+      if (!state.batchRunning) return;
+      el.batchBtn.disabled = true;
+      el.batchBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>正在下载 ${Math.min(state.batchDone, state.batchTotal)}/${state.batchTotal}…</span>`;
+      el.batchProgress.hidden = false;
+      el.batchProgress.textContent = `正在处理第 ${Math.min(state.batchDone + 1, state.batchTotal)} / ${state.batchTotal} 个模组…（先匹配版本，再逐个触发下载）`;
+    }
+
+    // ===== Detail dialog =====
+    function skeletonDetailBody() {
+      return `<div class="detail-skel" aria-hidden="true">
+        <div class="skel skel-line w-70"></div>
+        <div class="skel skel-line w-95" style="margin-top:10px"></div>
+        <div class="skel skel-line w-85" style="margin-top:8px"></div>
+        <div class="skel skel-line w-40" style="margin-top:8px"></div>
+        <div class="skel skel-block"></div>
+      </div>`;
+    }
+
+    function releaseMeta(type) {
+      if (type === 'release') return { chip: 'rel-1', char: 'R', label: '正式版' };
+      if (type === 'beta') return { chip: 'rel-2', char: 'B', label: '测试版' };
+      return { chip: 'rel-3', char: 'A', label: '内测版' };
+    }
+
+    function versionRowHtml(version) {
+      const file = versionFile(version);
+      const rel = releaseMeta(version.version_type);
+      const name = versionDisplayName(version, file);
+      const meta = [file.filename, formatBytes(file.size), formatDate(version.date_published)].filter(Boolean).join(' · ');
+      return `
+      <li class="file-row">
+        <div class="file-main">
+          <div class="file-title"><span class="release-chip ${rel.chip}" title="${rel.label}" aria-label="${rel.label}">${rel.char}</span><span>${esc(name)}</span></div>
+          <div class="file-sub">${esc(meta)}</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" data-action="dl-version" data-version-id="${esc(String(version.id))}">${icon('download', 16)} 下载</button>
+      </li>`;
+    }
+
+    function renderDetailError(d) {
+      const name = d.mod?.name || `Mod ${d.id}`;
+      el.detailContent.innerHTML = `
+      <div class="detail-head">
+        <div class="detail-head-main">
+          <div class="detail-titles">
+            <h2 id="detailTitle">${esc(name)}</h2>
+          </div>
+        </div>
+        <div class="detail-head-actions">
+          <button class="icon-btn" type="button" data-close aria-label="关闭详情">${icon('x', 20)}</button>
+        </div>
+      </div>
+      <div class="dialog-body detail-body">
+        <div class="state state-error" role="alert">
+          <div class="state-icon state-icon-error" aria-hidden="true">${icon('alert', 26)}</div>
+          <h2>加载模组详情失败</h2>
+          <p>${esc(d.error?.message || '发生未知错误')}</p>
+          <div class="state-actions">
+            <button class="btn btn-secondary" type="button" data-action="retry-detail">${icon('refresh', 18)} 重试</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderDetail() {
+      const d = state.detail;
+      if (!d) return;
+      if (!d.mod && d.error) { renderDetailError(d); return; }
+      const mod = d.mod || { id: d.id, name: `Mod ${d.id}` };
+      const name = mod.name || `Mod ${d.id}`;
+      const logo = safeUrl(mod.logo || '');
+      const fallback = (name.trim()[0] || '?').toUpperCase();
+      const fav = isFav(d.id);
+      const summary = mod.summary || '';
+      const versionLabel = d.version || state.gameVersion;
+      const loaderValue = d.loader != null ? d.loader : state.loader;
+      const descText = truncateText(markdownToText(mod.description || ''), 1800);
+
+      const links = [];
+      const site = safeUrl(mod.websiteUrl || '');
+      if (site) links.push({ href: site, label: 'Modrinth 页面' });
+      const extra = mod.links || {};
+      if (safeUrl(extra.sourceUrl)) links.push({ href: safeUrl(extra.sourceUrl), label: '源代码' });
+      if (safeUrl(extra.issuesUrl)) links.push({ href: safeUrl(extra.issuesUrl), label: '问题反馈' });
+      if (safeUrl(extra.wikiUrl)) links.push({ href: safeUrl(extra.wikiUrl), label: 'Wiki' });
+
+      let filesHtml;
+      if (d.versionsLoading) {
+        filesHtml = `<div class="files-loading" aria-hidden="true"><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div></div>`;
+      } else if (d.versionsError) {
+        filesHtml = `<div class="inline-error" role="alert">${icon('alert', 16)} ${esc(d.versionsError.message || '版本列表加载失败')} <button class="link-btn" type="button" data-action="retry-detail">重试</button></div>`;
+      } else if (!d.versions.length) {
+        filesHtml = `<p class="files-empty">${esc(versionLabel)}${loaderValue ? ' · ' + esc(loaderLabel(loaderValue)) : ' · 全部加载器'} 下暂无可用版本。可以切换游戏版本或加载器后再看。</p>`;
+      } else {
+        filesHtml = `<ul class="file-list">${d.versions.map(versionRowHtml).join('')}</ul>`;
+      }
+
+      el.detailContent.innerHTML = `
+      <div class="detail-head">
+        <div class="detail-head-main">
+          <div class="mod-logo" aria-hidden="true"><span>${esc(fallback)}</span>${logo ? `<img src="${esc(logo)}" alt="" width="56" height="56">` : ''}</div>
+          <div class="detail-titles">
+            <h2 id="detailTitle">${esc(name)}</h2>
+            ${mod.authors ? `<p class="mod-author">by ${esc(mod.authors)}</p>` : ''}
+          </div>
+        </div>
+        <div class="detail-head-actions">
+          <button class="icon-btn fav-btn" type="button" data-action="fav-detail" data-mod-id="${esc(String(d.id))}" aria-pressed="${fav}" aria-label="${esc((fav ? '取消收藏 ' : '收藏 ') + name)}" title="${fav ? '取消收藏' : '收藏'}">${icon('star', 20)}</button>
+          <button class="icon-btn" type="button" data-close aria-label="关闭详情">${icon('x', 20)}</button>
+        </div>
+      </div>
+      <div class="dialog-body detail-body">
+        ${d.error && d.mod ? `<div class="inline-error" role="alert">${icon('alert', 16)} ${esc(d.error.message || '刷新模组信息失败')}</div>` : ''}
+        ${d.loading && !d.mod ? skeletonDetailBody() : `
+          ${summary ? `<p class="detail-summary">${esc(summary)}</p>` : ''}
+          ${descText ? `<p class="detail-desc">${esc(descText)}</p>` : ''}
+          ${links.length ? `<div class="detail-links">${links.map(l => `<a class="link-chip" href="${esc(l.href)}" target="_blank" rel="noopener">${icon('external', 14)} ${esc(l.label)}</a>`).join('')}</div>` : ''}
+          <div class="detail-stats">
+            <span>下载量 <strong>${esc(formatCount(mod.downloadCount))}</strong></span>
+            <span>关注数 <strong>${esc(formatCount(mod.followers))}</strong></span>
+            <span>最近更新 <strong>${esc(formatDate(mod.dateModified))}</strong></span>
+          </div>
+          <section class="detail-files" aria-label="版本列表">
+            <h3>${icon('package', 18)} 版本 <span class="muted">${esc(versionLabel)}${loaderValue ? ' · ' + esc(loaderLabel(loaderValue)) : ' · 全部加载器'}</span></h3>
+            ${filesHtml}
+          </section>
+        `}
+      </div>`;
+    }
+
+    async function loadDetail(token) {
+      const d = state.detail;
+      if (!d) return;
+      const version = state.gameVersion;
+      const loader = state.loader;
+      const params = new URLSearchParams();
+      params.set('game_versions', JSON.stringify([version]));
+      if (loader) params.set('loaders', JSON.stringify([loader]));
+      const [projRes, versRes] = await Promise.allSettled([
+        mrFetch(`/project/${encodeURIComponent(String(d.id))}`),
+        mrFetch(`/project/${encodeURIComponent(String(d.id))}/version?${params.toString()}`)
+      ]);
+      if (token !== state.detailToken || !state.detail) return;
+      d.version = version;
+      d.loader = loader;
+      d.loading = false;
+      if (projRes.status === 'fulfilled') {
+        d.mod = fromProject(projRes.value?.data ?? projRes.value, d.mod);
+        d.error = null;
+      } else {
+        d.error = projRes.reason;
+      }
+      if (versRes.status === 'fulfilled') {
+        const arr = Array.isArray(versRes.value) ? versRes.value : [];
+        d.versions = arr
+          .filter(v => v && Array.isArray(v.game_versions) && v.game_versions.includes(version))
+          .filter(v => !loader || (Array.isArray(v.loaders) && v.loaders.includes(loader)))
+          .sort((a, b) => new Date(b.date_published || 0) - new Date(a.date_published || 0))
+          .slice(0, 25);
+        d.versionsError = null;
+      } else {
+        d.versions = [];
+        d.versionsError = versRes.reason;
+      }
+      d.versionsLoading = false;
+      renderDetail();
+    }
+
+    function openDetail(modId) {
+      const id = String(modId || '');
+      if (!id) return;
+      const cached = state.results.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
+      state.detail = {
+        id,
+        mod: cached,
+        loading: !cached,
+        error: null,
+        versions: [],
+        versionsLoading: true,
+        versionsError: null,
+        version: state.gameVersion,
+        loader: state.loader
+      };
+      const token = ++state.detailToken;
+      renderDetail();
+      if (!el.detailDialog.open) el.detailDialog.showModal();
+      loadDetail(token);
+    }
+
+    function refreshDetail() {
+      const d = state.detail;
+      if (!d) return;
+      d.versionsLoading = true;
+      d.versionsError = null;
+      if (!d.mod) d.loading = true;
+      d.error = null;
+      const token = ++state.detailToken;
+      renderDetail();
+      loadDetail(token);
+    }
+
+    function retryDetail() {
+      const d = state.detail;
+      if (!d) return;
+      d.loading = true;
+      d.error = null;
+      d.versionsLoading = true;
+      d.versionsError = null;
+      const token = ++state.detailToken;
+      renderDetail();
+      loadDetail(token);
+    }
+
+    function cleanupDetail() {
+      state.detailToken++;
+      state.detail = null;
+      el.detailContent.innerHTML = '';
+    }
+    function closeDetailDialog() {
+      if (el.detailDialog.open) el.detailDialog.close();
+      cleanupDetail();
+    }
+
+    function downloadDetailVersion(versionId) {
+      const d = state.detail;
+      if (!d) return;
+      const version = d.versions.find(v => String(v.id) === String(versionId));
+      if (!version) return;
+      const file = versionFile(version);
+      const url = safeUrl(file && file.url);
+      if (!url) { toast('该版本没有可用的下载文件', 'error'); return; }
+      triggerAnchorDownload(url, file.filename);
+      toast(`开始下载：${file.filename || versionDisplayName(version, file)}`);
+    }
+
+    // ===== View routing =====
+    function renderView({ scroll = true } = {}) {
+      const isFav = state.view === 'favorites';
+      el.searchView.hidden = isFav;
+      el.favoritesView.hidden = !isFav;
+      $$('.view-search').forEach(node => { node.hidden = isFav; });
+      $$('.tab').forEach(tab => {
+        if (tab.dataset.tab === state.view) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      });
+      document.title = (isFav ? '收藏夹 · ' : '') + 'OneKey Mod Download';
+      if (isFav) renderFavorites(); else renderSearch();
+      if (scroll) {
+        try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); } catch { window.scrollTo(0, 0); }
+      }
+    }
+    function gotoView(view) {
+      const target = view === 'favorites' ? 'favorites' : 'search';
+      state.view = target;
+      const hash = '#' + target;
+      if (location.hash !== hash) {
+        try { history.pushState(null, '', hash); } catch { location.hash = hash; }
+      }
+      renderView();
+      if (target === 'search') {
+        try { el.searchInput.focus({ preventScroll: true }); } catch { /* ignore */ }
+      }
+    }
+    function syncViewFromLocation() {
+      state.view = location.hash === '#favorites' ? 'favorites' : 'search';
+      renderView({ scroll: false });
+    }
+    function scrollToSearchTop() {
+      try { el.searchView.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }); } catch { /* ignore */ }
+    }
+
+    // ===== Events =====
+    function onTargetChange() {
+      state.gameVersion = el.versionSelect.value;
+      state.loader = String(el.loaderSelect.value);
+      savePrefs();
+      state.favStatus = {};
+      updateAllChrome();
+      renderFavorites();
+      runSearch({ resetPage: true });
+      if (el.detailDialog.open && state.detail) refreshDetail();
+    }
+
+    function onDocumentClick(e) {
+      const closer = e.target.closest('[data-close]');
+      if (closer) {
+        const dlg = closer.closest('dialog');
+        if (dlg === el.detailDialog) closeDetailDialog();
+        else if (dlg) dlg.close();
+        return;
+      }
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+      const action = actionEl.dataset.action;
+      const modId = actionEl.dataset.modId || '';
+      switch (action) {
+        case 'retry-search': runSearch(); break;
+        case 'reset-filters': resetFilters(); break;
+        case 'fav': toggleFavorite(modId); break;
+        case 'fav-detail': toggleFavorite(modId); break;
+        case 'detail': openDetail(modId); break;
+        case 'dl-version': downloadDetailVersion(actionEl.dataset.versionId || ''); break;
+        case 'retry-detail': retryDetail(); break;
+        case 'fav-download': downloadOneFav(modId); break;
+        case 'fav-remove': removeFavorite(modId); break;
+        case 'goto-search': gotoView('search'); break;
+        default: break;
+      }
+    }
+
+    function bindEvents() {
+      document.addEventListener('click', onDocumentClick);
+
+      let composing = false;
+      let inputDebounce = 0;
+      function scheduleSearchFromInput() {
+        clearTimeout(inputDebounce);
+        inputDebounce = setTimeout(() => {
+          const q = el.searchInput.value.trim();
+          if (q === state.query) return;
+          state.query = q;
+          runSearch({ resetPage: true });
+        }, 420);
+      }
+      el.searchForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (composing) return;
+        clearTimeout(inputDebounce);
+        const q = el.searchInput.value.trim();
+        state.query = q;
+        runSearch({ resetPage: true });
+      });
+      el.searchInput.addEventListener('compositionstart', () => { composing = true; });
+      el.searchInput.addEventListener('compositionend', () => { composing = false; scheduleSearchFromInput(); });
+      el.searchInput.addEventListener('input', () => { if (composing) return; scheduleSearchFromInput(); });
+
+      el.versionSelect.addEventListener('change', onTargetChange);
+      el.loaderSelect.addEventListener('change', onTargetChange);
+      el.sortSelect.addEventListener('change', () => {
+        state.sortIndex = el.sortSelect.value;
+        savePrefs();
+        runSearch({ resetPage: true });
+      });
+
+      el.prevPageBtn.addEventListener('click', () => {
+        if (state.loading || state.index <= 0) return;
+        state.index = Math.max(0, state.index - PAGE_SIZE);
+        runSearch();
+        scrollToSearchTop();
+      });
+      el.nextPageBtn.addEventListener('click', () => {
+        if (state.loading) return;
+        const pages = Math.max(1, Math.ceil((state.totalCount || state.results.length) / PAGE_SIZE));
+        if (Math.floor(state.index / PAGE_SIZE) + 1 >= pages) return;
+        state.index += PAGE_SIZE;
+        runSearch();
+        scrollToSearchTop();
+      });
+
+      el.batchBtn.addEventListener('click', startBatch);
+      el.stopBatchBtn.addEventListener('click', () => {
+        state.batchCancel = true;
+        el.stopBatchBtn.disabled = true;
+      });
+      el.clearFavBtn.addEventListener('click', clearFavorites);
+
+      $$('.tab').forEach(tab => {
+        tab.addEventListener('click', e => {
+          e.preventDefault();
+          gotoView(tab.dataset.tab);
+        });
+      });
+      const brand = $('.brand');
+      if (brand) {
+        brand.addEventListener('click', e => {
+          e.preventDefault();
+          gotoView('search');
+          try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); } catch { /* ignore */ }
+        });
+      }
+      window.addEventListener('popstate', syncViewFromLocation);
+      window.addEventListener('hashchange', syncViewFromLocation);
+
+      el.detailDialog.addEventListener('click', e => { if (e.target === el.detailDialog) closeDetailDialog(); });
+      el.detailDialog.addEventListener('close', cleanupDetail);
+
+      document.addEventListener('keydown', e => {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+        if (typing || state.view !== 'search' || document.querySelector('dialog[open]')) return;
+        e.preventDefault();
+        el.searchInput.focus();
+      });
+
+      // Fallback letter tile when a mod logo fails to load
+      document.addEventListener('error', e => {
+        const t = e.target;
+        if (t && t.tagName === 'IMG' && t.closest('.mod-logo')) t.remove();
+      }, true);
+    }
+
+    function populateSelects() {
+      el.versionSelect.innerHTML = MC_VERSIONS.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      el.versionSelect.value = state.gameVersion;
+      el.loaderSelect.innerHTML = LOADERS.map(l => `<option value="${esc(l.value)}">${esc(l.label)}</option>`).join('');
+      el.loaderSelect.value = state.loader;
+      el.sortSelect.innerHTML = SORTS.map(s => `<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('');
+      el.sortSelect.value = state.sortIndex;
+    }
+
+    function init() {
+      populateSelects();
+      bindEvents();
+      updateAllChrome();
+      renderView({ scroll: false });
+      renderFavorites();
+      runSearch({ resetPage: true });
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
