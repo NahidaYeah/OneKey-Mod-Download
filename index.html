@@ -225,6 +225,11 @@
 
     /* ===== Mod grid & cards ===== */
     .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 16px; }
+    .zh-match { margin-bottom: 22px; }
+    .zh-match-title { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; }
+    .zh-match-title .icon { color: var(--color-accent); }
+    .zh-match-title .muted { font-family: var(--font-heading); font-size: 12px; font-weight: 500; }
+    .zh-more-empty { margin: 6px 0 0; font-size: 14px; color: var(--color-muted-foreground); }
     #searchBody { transition: opacity var(--transition); }
     #searchBody.is-refreshing { opacity: 0.55; pointer-events: none; }
     .mod-card {
@@ -656,7 +661,7 @@
         <label for="searchInput">搜索模组</label>
         <div class="search-wrap">
           <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input id="searchInput" class="control search-input" type="search" placeholder="输入模组名称，如 Sodium、JEI…" autocomplete="off" spellcheck="false" maxlength="80" aria-label="搜索模组名称">
+          <input id="searchInput" class="control search-input" type="search" placeholder="输入模组名称（支持中文），如 Sodium、钠、机械动力…" autocomplete="off" spellcheck="false" maxlength="80" aria-label="搜索模组名称">
         </div>
       </form>
 
@@ -837,7 +842,23 @@
       ['travelersbackpack', "Traveler's Backpack", '旅行者背包'],
       ['distanthorizons', 'Distant Horizons', '遥远的地平线'],
       ['fallingleaves', 'Falling Leaves', '落叶'],
-      ['no-telemetry', 'No Telemetry', '禁用遥测']
+      ['no-telemetry', 'No Telemetry', '禁用遥测'],
+      ['refined-storage', 'Refined Storage', '精致存储'],
+      ['enderstorage', 'EnderStorage', '末影存储'],
+      ['thermal-expansion', 'Thermal Expansion', '热力膨胀'],
+      ['draconic-evolution', 'Draconic Evolution', '龙之研究'],
+      ['blood-magic', 'Blood Magic', '血魔法'],
+      ['create-steam-n-rails', "Create: Steam 'n' Rails", '机械动力：蒸汽铁路'],
+      ['touhou-little-maid', 'Touhou Little Maid', '车万女仆'],
+      ['betterend', 'BetterEnd', '更好的末地'],
+      ['betternether', 'BetterNether', '更好的下界'],
+      ['apotheosis', 'Apotheosis', '神化'],
+      ['enchantment-descriptions', 'Enchantment Descriptions', '附魔描述'],
+      ['sophisticated-backpacks', 'Sophisticated Backpacks', '精妙背包'],
+      ['sophisticated-storage', 'Sophisticated Storage', '精妙存储'],
+      ['carry-on', 'Carry On', '搬运'],
+      ['corpse', 'Corpse', '尸体'],
+      ['trashslot', 'TrashSlot', '垃圾桶']
     ];
     const ZH_BY_SLUG = Object.create(null);
     const ZH_BY_TITLE = Object.create(null);
@@ -1001,7 +1022,10 @@
       batchTotal: 0,
       detail: null,
       detailToken: 0,
-      detailHistory: []
+      detailHistory: [],
+      resolvedQuery: null,
+      zhMatches: [],
+      pinnedExtra: 0
     };
 
     // ===== DOM refs =====
@@ -1105,8 +1129,8 @@
         clearTimeout(timer);
       }
     }
-    async function translateSimply(text) {
-      const body = new URLSearchParams({ engine: 'iciba', from: 'en', to: 'zh-CN', text });
+    async function translateSimply(text, from = 'en', to = 'zh-CN') {
+      const body = new URLSearchParams({ engine: 'iciba', from, to, text });
       const data = await fetchJsonTimed('https://simplytranslate.org/api/translate/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -1134,11 +1158,11 @@
       if (rest) parts.push(rest);
       return parts;
     }
-    async function translateMyMemory(text) {
+    async function translateMyMemory(text, from = 'en', to = 'zh-CN') {
       const chunks = splitForMyMemory(text, 450);
       let out = '';
       for (const chunk of chunks) {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent('en|zh-CN')}`;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent(`${from}|${to}`)}`;
         const data = await fetchJsonTimed(url, {}, 15000);
         const t = String(data?.responseData?.translatedText || '').trim();
         if (Number(data?.responseStatus) !== 200 || !t) throw new Error(data?.responseDetails || '备用翻译服务不可用');
@@ -1162,13 +1186,33 @@
       }
       throw lastErr || new Error('翻译失败');
     }
+    async function translateQueryToEnglish(text) {
+      const src = String(text || '').trim();
+      if (!src) return '';
+      const cacheKey = `toEn|${src}`;
+      const cached = getZhCache(cacheKey);
+      if (cached) return cached;
+      let lastErr = null;
+      for (const fn of [translateSimply, translateMyMemory]) {
+        try {
+          const out = await enqueueTranslate(() => fn(src, 'zh-CN', 'en'));
+          const cleaned = String(out || '').trim().replace(/\s+/g, ' ');
+          if (cleaned && cleaned.toLowerCase() !== src.toLowerCase()) {
+            setZhCache(cacheKey, cleaned);
+            return cleaned;
+          }
+        } catch (err) { lastErr = err; }
+      }
+      if (lastErr) throw lastErr;
+      return '';
+    }
 
     // ===== Favorites helpers =====
     function isFav(id) { return state.favorites.some(f => f.id === String(id)); }
     function findModById(id) {
       id = String(id);
       if (state.detail?.mod && String(state.detail.mod.id) === id) return state.detail.mod;
-      return state.results.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
+      return state.results.find(m => m.id === id) || state.zhMatches.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
     }
     function favoriteSnapshot(mod) {
       return {
@@ -1237,6 +1281,14 @@
       const page = Math.floor(state.index / PAGE_SIZE) + 1;
       const bits = [`共 ${total.toLocaleString('zh-CN')} 个模组`];
       if (total > PAGE_SIZE) bits.push(`第 ${page} / ${pages} 页`);
+      const rq = state.resolvedQuery;
+      if (rq && rq.original) {
+        if (!rq.fallback && rq.query && rq.query.toLowerCase() !== rq.original.toLowerCase()) {
+          bits.push(`中文“${rq.original}” → 按 “${rq.query}” 搜索`);
+        } else {
+          bits.push(`中文“${rq.original}”搜索`);
+        }
+      }
       if (state.loading) bits.push('更新中…');
       el.searchMeta.textContent = bits.join(' · ');
     }
@@ -1315,20 +1367,29 @@
         updateSearchMeta();
         return;
       }
-      if (state.loading && !state.results.length) {
+      const pinned = state.index === 0 ? (state.zhMatches || []) : [];
+      if (state.loading && !state.results.length && !pinned.length) {
         body.innerHTML = skeletonGrid(8);
         el.pager.hidden = true;
         updateSearchMeta();
         return;
       }
-      if (!state.results.length) {
+      if (!state.results.length && !pinned.length) {
         body.innerHTML = emptyStateHtml();
         el.pager.hidden = true;
         updateSearchMeta();
         return;
       }
 
-      body.innerHTML = `<div class="mod-grid">${state.results.map(modCardHtml).join('')}</div>`;
+      const pinnedHtml = pinned.length ? `
+      <section class="zh-match" aria-label="中文名匹配">
+        <h3 class="zh-match-title">${icon('languages', 16)} 中文名匹配 <span class="muted">${pinned.length} 个</span></h3>
+        <div class="mod-grid">${pinned.map(modCardHtml).join('')}</div>
+      </section>` : '';
+      const gridHtml = state.results.length
+        ? `<div class="mod-grid">${state.results.map(modCardHtml).join('')}</div>`
+        : `<p class="zh-more-empty">按英文关键词未找到更多模组，可以换个说法或放宽筛选条件。</p>`;
+      body.innerHTML = pinnedHtml + gridHtml;
       const total = state.totalCount || state.results.length;
       const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
       const page = Math.floor(state.index / PAGE_SIZE) + 1;
@@ -1339,17 +1400,69 @@
       updateSearchMeta();
     }
 
-    function buildSearchParams() {
+    function buildSearchParams(query = state.query) {
       const facets = [['project_type:mod']];
       if (state.gameVersion) facets.push([`versions:${state.gameVersion}`]);
       if (state.loader) facets.push([`categories:${state.loader}`]);
       const params = new URLSearchParams();
-      if (state.query) params.set('query', state.query);
+      if (query) params.set('query', query);
       params.set('facets', JSON.stringify(facets));
       params.set('index', state.sortIndex);
       params.set('limit', String(PAGE_SIZE));
       params.set('offset', String(state.index));
       return params;
+    }
+
+    function hasCJK(text) { return /[\u3400-\u9fff]/.test(String(text || '')); }
+
+    function zhDictMatches(raw) {
+      const q = String(raw || '').trim().toLowerCase();
+      if (!q) return [];
+      const out = [];
+      for (const [slug, title, zh] of ZH_MODS) {
+        const z = zh.toLowerCase();
+        const t = title.toLowerCase();
+        let score = -1;
+        if (z === q || t === q) score = 0;
+        else if (z.startsWith(q)) score = 1 + (z.length - q.length) * 0.01;
+        else if (z.includes(q)) score = 2 + (z.length - q.length) * 0.01;
+        else if (t.includes(q)) score = 3 + (t.length - q.length) * 0.01;
+        if (score >= 0) out.push({ slug, title, zh, score });
+      }
+      out.sort((a, b) => a.score - b.score || a.zh.length - b.zh.length);
+      return out;
+    }
+
+    const zhMatchCache = new Map();
+    const teamAuthorCache = new Map();
+    async function fetchTeamAuthor(teamId) {
+      const tid = String(teamId || '');
+      if (!tid) return '';
+      if (teamAuthorCache.has(tid)) return teamAuthorCache.get(tid);
+      let name = '';
+      try {
+        const members = await mrFetch(`/team/${encodeURIComponent(tid)}/members`);
+        const arr = Array.isArray(members) ? members.filter(m => m && m.user && m.user.username) : [];
+        const owner = arr.find(m => /owner|lead/i.test(String(m.role || ''))) || arr[0];
+        if (owner) name = String(owner.user.username);
+      } catch { /* author stays blank */ }
+      teamAuthorCache.set(tid, name);
+      return name;
+    }
+    async function fetchZhMatchMods(matches) {
+      const key = matches.map(m => m.slug).join(',');
+      if (zhMatchCache.has(key)) return zhMatchCache.get(key);
+      const slugs = matches.map(m => m.slug);
+      const projects = await mrFetch(`/projects?ids=${encodeURIComponent(JSON.stringify(slugs))}`);
+      const list = Array.isArray(projects) ? projects : [];
+      const bySlug = new Map(list.map(p => [String(p.slug || '').toLowerCase(), p]));
+      const ordered = matches.map(m => bySlug.get(m.slug.toLowerCase())).filter(Boolean);
+      const mods = await Promise.all(ordered.map(async p => {
+        const author = await fetchTeamAuthor(p.team);
+        return fromProject(p, { authors: author });
+      }));
+      zhMatchCache.set(key, mods);
+      return mods;
     }
 
     async function runSearch({ resetPage = false } = {}) {
@@ -1368,15 +1481,56 @@
         el.nextPageBtn.disabled = true;
         updateSearchMeta();
       } else {
+        state.zhMatches = [];
+        state.resolvedQuery = null;
         renderSearch();
       }
 
       try {
-        const json = await mrFetch('/search?' + buildSearchParams().toString(), { signal: controller.signal });
+        const rawQuery = state.query.trim();
+        let effectiveQuery = rawQuery;
+        let zhMatchMods = [];
+        let resolved = null;
+        if (rawQuery && hasCJK(rawQuery)) {
+          const matches = zhDictMatches(rawQuery);
+          let en = '';
+          try { en = await translateQueryToEnglish(rawQuery); } catch { en = ''; }
+          if (reqId !== state.searchReqId) return;
+          if (matches.length) {
+            effectiveQuery = en || matches[0].title;
+            try { zhMatchMods = await fetchZhMatchMods(matches); } catch { zhMatchMods = []; }
+            if (reqId !== state.searchReqId) return;
+          } else if (en) {
+            effectiveQuery = en;
+          }
+          resolved = { original: rawQuery, query: effectiveQuery, fallback: false };
+        }
+
+        const json = await mrFetch('/search?' + buildSearchParams(effectiveQuery).toString(), { signal: controller.signal });
         if (reqId !== state.searchReqId) return;
-        const hits = Array.isArray(json?.hits) ? json.hits : [];
-        state.results = hits.map(fromHit);
-        state.totalCount = Number(json?.total_hits) || state.results.length;
+        let hits = Array.isArray(json?.hits) ? json.hits : [];
+        let total = Number(json?.total_hits) || hits.length;
+        if (!hits.length && resolved && effectiveQuery !== rawQuery) {
+          const retry = await mrFetch('/search?' + buildSearchParams(rawQuery).toString(), { signal: controller.signal });
+          if (reqId !== state.searchReqId) return;
+          const retryHits = Array.isArray(retry?.hits) ? retry.hits : [];
+          if (retryHits.length) {
+            hits = retryHits;
+            total = Number(retry?.total_hits) || retryHits.length;
+            resolved = { ...resolved, query: rawQuery, fallback: true };
+          }
+        }
+        const pinnedIds = new Set(zhMatchMods.map(m => m.id));
+        state.zhMatches = zhMatchMods;
+        state.resolvedQuery = resolved;
+        state.results = hits.map(fromHit).filter(m => !pinnedIds.has(m.id));
+        if (!zhMatchMods.length) {
+          state.pinnedExtra = 0;
+        } else if (state.index === 0) {
+          const overlap = hits.filter(h => pinnedIds.has(String(h.project_id))).length;
+          state.pinnedExtra = Math.max(0, zhMatchMods.length - overlap);
+        }
+        state.totalCount = total + (state.pinnedExtra || 0);
         state.loading = false;
         state.searchAbort = null;
         renderSearch();
@@ -1387,6 +1541,9 @@
         state.error = err instanceof ApiError ? err : new ApiError('搜索失败，请稍后重试', 0);
         state.results = [];
         state.totalCount = 0;
+        state.zhMatches = [];
+        state.resolvedQuery = null;
+        state.pinnedExtra = 0;
         renderSearch();
       }
     }
@@ -1982,7 +2139,7 @@
           state.detailHistory = [];
         }
       }
-      const cached = state.results.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
+      const cached = state.results.find(m => m.id === id) || state.zhMatches.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
       state.detail = {
         id,
         mod: cached,
