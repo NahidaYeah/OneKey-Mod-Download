@@ -247,10 +247,12 @@
     .mod-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .mod-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     .mod-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-    .mod-name { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; min-width: 0; }
+    .mod-name { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
     .mod-name .link-btn {
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0;
     }
+    .zh-name { font-size: 13px; font-weight: 500; color: var(--color-muted-foreground); white-space: nowrap; }
+    .zh-inline { margin-left: 5px; font-weight: 400; color: var(--color-muted-foreground); }
     .link-btn {
       background: none; border: none; padding: 0; margin: 0;
       color: inherit; font: inherit; text-align: left; cursor: pointer;
@@ -438,10 +440,20 @@
     .detail-head .mod-logo { width: 56px; height: 56px; font-size: 22px; }
     .detail-titles { flex: 1; min-width: 0; }
     .detail-titles h2 { margin: 0; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+    .detail-titles h2 .zh-name { margin-left: 8px; font-size: 14px; }
     .detail-head-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
     .detail-body { padding-top: 16px; }
     .detail-summary { margin: 0 0 8px; font-size: 15px; color: #E2E8F0; }
     .detail-desc-wrap { margin: 0 0 14px; }
+    .zh-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: -2px 0 10px; font-size: 13px; color: var(--color-muted-foreground); }
+    .zh-badge {
+      display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 1px 9px;
+      border-radius: 999px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.25);
+      color: #86EFAC; font-family: var(--font-heading); font-size: 12px;
+    }
+    .zh-toggle { color: var(--color-accent); font-size: 13px; font-weight: 500; min-height: 32px; padding: 4px 4px; }
+    .zh-bar.zh-error { color: #FCD34D; }
+    .zh-bar .link-btn:hover { text-decoration: underline; }
     .detail-desc { margin: 0; font-size: 14px; line-height: 1.65; color: var(--color-muted-foreground); white-space: pre-line; overflow-wrap: anywhere; }
     .detail-desc.is-collapsed { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
     .desc-toggle {
@@ -735,7 +747,7 @@
     // ===== Constants =====
     const MR_BASE = 'https://api.modrinth.com/v2';
     const PAGE_SIZE = 20;
-    const LS = { favorites: 'onekey.favorites', prefs: 'onekey.prefs' };
+    const LS = { favorites: 'onekey.favorites', prefs: 'onekey.prefs', zhCache: 'onekey.zhCache' };
 
     const MC_VERSIONS = ["26.4.1","26.4","26.3","26.2","26.1.2","26.1.1","26.1","1.21.11","1.21.10","1.21.9","1.21.8","1.21.7","1.21.6","1.21.5","1.21.4","1.21.3","1.21.2","1.21.1","1.21","1.20.6","1.20.5","1.20.4","1.20.3","1.20.2","1.20.1","1.20","1.19.4","1.19.3","1.19.2","1.19.1","1.19","1.18.2","1.18.1","1.18","1.17.1","1.17","1.16.5","1.16.4","1.16.3","1.16.2","1.16.1","1.16","1.15.2","1.15.1","1.15","1.14.4","1.14.3","1.14.2","1.14.1","1.14","1.13.2","1.13.1","1.13","1.12.2","1.12.1","1.12","1.11.2","1.11.1","1.11","1.10.2","1.10.1","1.10","1.9.4","1.9.3","1.9.2","1.9.1","1.9","1.8.9","1.8.8","1.8.7","1.8.6","1.8.5","1.8.4","1.8.3","1.8.2","1.8.1","1.8","1.7.10","1.7.9","1.7.8","1.7.7","1.7.6","1.7.5","1.7.4","1.7.3","1.7.2","1.6.4","1.6.2","1.6.1","1.5.2","1.5.1","1.4.7","1.4.6","1.4.5","1.4.4","1.4.2","1.3.2","1.3.1","1.2.5","1.2.4","1.2.3","1.2.2","1.2.1","1.1","1.0"];
 
@@ -767,8 +779,75 @@
       refresh: '<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
       clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
       chevronDown: '<path d="M6 9l6 6 6-6"/>',
-      chevronUp: '<path d="M18 15l-6-6-6 6"/>'
+      chevronUp: '<path d="M18 15l-6-6-6 6"/>',
+      languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>'
     };
+
+    // Curated Chinese names for popular mods ([slug, exact Modrinth title, 中文名])
+    const ZH_MODS = [
+      ['sodium', 'Sodium', '钠'],
+      ['sodium-extra', 'Sodium Extra', '钠：附加'],
+      ['iris', 'Iris Shaders', 'Iris 光影'],
+      ['lithium', 'Lithium', '锂'],
+      ['phosphor', 'Phosphor', '磷'],
+      ['starlight', 'Starlight (Fabric)', '星光'],
+      ['indium', 'Indium', '铟'],
+      ['continuity', 'Continuity', '连续性'],
+      ['krypton', 'Krypton', '氪'],
+      ['modmenu', 'Mod Menu', '模组菜单'],
+      ['ferrite-core', 'FerriteCore', '铁氧体磁芯'],
+      ['dynamic-fps', 'Dynamic FPS', '动态帧率'],
+      ['appleskin', 'AppleSkin', '苹果皮'],
+      ['jei', 'Just Enough Items (JEI)', 'JEI 物品管理器'],
+      ['rei', 'Roughly Enough Items (REI)', 'REI 物品管理器'],
+      ['jade', 'Jade 🔍', '玉'],
+      ['xaeros-minimap', "Xaero's Minimap", 'Xaero 的小地图'],
+      ['xaeros-world-map', "Xaero's World Map", 'Xaero 的世界地图'],
+      ['journeymap', 'JourneyMap', '旅行地图'],
+      ['litematica', 'Litematica', '投影'],
+      ['c2me-fabric', 'Concurrent Chunk Management Engine (Fabric)', 'C2ME'],
+      ['fpsdisplay', 'FPS - Display', 'FPS 显示'],
+      ['sound-physics-remastered', 'Sound Physics Remastered', '声音物理重制'],
+      ['3dskinlayers', '3D Skin Layers', '3D 皮肤层'],
+      ['eating-animation', 'Eating Animation', '进食动画'],
+      ['cobblemon', 'Cobblemon', '方块宝可梦'],
+      ['create', 'Create', '机械动力'],
+      ['createaddition', 'Create Crafts & Additions', '机械动力：附加'],
+      ['biomes-o-plenty', "Biomes O' Plenty", '超多生物群系'],
+      ['farmers-delight', "Farmer's Delight", '农夫乐事'],
+      ['immersiveengineering', 'Immersive Engineering', '沉浸工程'],
+      ['mekanism', 'Mekanism', '通用机械'],
+      ['ae2', 'Applied Energistics 2', '应用能源2'],
+      ['thermal-foundation', 'Thermal Foundation', '热力基础'],
+      ['tinkers-construct', "Tinkers' Construct", '匠魂'],
+      ['botania', 'Botania', '植物魔法'],
+      ['storagedrawers', 'Storage Drawers', '储物抽屉'],
+      ['ironchest', 'Iron Chests', '铁箱子'],
+      ['waystones', 'Waystones', '传送石碑'],
+      ['supplementaries', 'Supplementaries', '附属'],
+      ['quark', 'Quark', '夸克'],
+      ['alexs-mobs', "Alex's Mobs", 'Alex 的生物'],
+      ['origins', 'Origins', '起源'],
+      ['simple-voice-chat', 'Simple Voice Chat', '简易语音聊天'],
+      ['aether', 'The Aether', '天境'],
+      ['travelersbackpack', "Traveler's Backpack", '旅行者背包'],
+      ['distanthorizons', 'Distant Horizons', '遥远的地平线'],
+      ['fallingleaves', 'Falling Leaves', '落叶'],
+      ['no-telemetry', 'No Telemetry', '禁用遥测']
+    ];
+    const ZH_BY_SLUG = Object.create(null);
+    const ZH_BY_TITLE = Object.create(null);
+    ZH_MODS.forEach(([slug, title, zh]) => {
+      ZH_BY_SLUG[slug] = zh;
+      ZH_BY_TITLE[title.trim().toLowerCase()] = zh;
+    });
+    function zhNameFor(mod) {
+      if (!mod) return '';
+      const name = String(mod.name || mod.title || '').trim();
+      const slug = String(mod.slug || '').trim().toLowerCase();
+      const zh = (slug && ZH_BY_SLUG[slug]) || ZH_BY_TITLE[name.toLowerCase()] || '';
+      return zh && zh.toLowerCase() !== name.toLowerCase() ? zh : '';
+    }
 
     // ===== Tiny helpers =====
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -978,6 +1057,107 @@
       try { return await res.json(); } catch { throw new ApiError('响应数据解析失败', res.status); }
     }
 
+    // ===== Free machine translation (no key, CORS-enabled) =====
+    const zhCache = loadJSON(LS.zhCache, {}) || {};
+    const translateQueue = { chain: Promise.resolve(), last: 0 };
+
+    function hashText(text) {
+      let h = 5381;
+      for (let i = 0; i < text.length; i++) h = (((h << 5) + h) ^ text.charCodeAt(i)) >>> 0;
+      return h.toString(36) + '.' + text.length.toString(36);
+    }
+    function getZhCache(text) {
+      const hit = zhCache[hashText(text)];
+      return typeof hit === 'string' ? hit : '';
+    }
+    function setZhCache(text, translated) {
+      zhCache[hashText(text)] = translated;
+      const keys = Object.keys(zhCache);
+      if (keys.length > 240) keys.slice(0, keys.length - 240).forEach(k => { delete zhCache[k]; });
+      saveJSON(LS.zhCache, zhCache);
+    }
+    function enqueueTranslate(task) {
+      const run = translateQueue.chain.then(async () => {
+        const wait = 300 - (Date.now() - translateQueue.last);
+        if (wait > 0) await sleep(wait);
+        try { return await task(); } finally { translateQueue.last = Date.now(); }
+      });
+      translateQueue.chain = run.catch(() => {});
+      return run;
+    }
+    async function fetchJsonTimed(url, options = {}, ms = 15000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { ...options, signal: ctrl.signal });
+        if (!res.ok) throw new Error(`翻译服务返回 HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error('翻译请求超时');
+        if (err instanceof TypeError) throw new Error('无法连接翻译服务');
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    async function translateSimply(text) {
+      const body = new URLSearchParams({ engine: 'iciba', from: 'en', to: 'zh-CN', text });
+      const data = await fetchJsonTimed('https://simplytranslate.org/api/translate/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      }, 20000);
+      const out = String(data?.translated_text || '').trim();
+      if (!out) throw new Error('翻译服务没有返回结果');
+      return out;
+    }
+    function splitForMyMemory(text, max = 450) {
+      const parts = [];
+      let rest = text.trim();
+      while (rest.length > max) {
+        const win = rest.slice(0, max + 1);
+        let cut = 0;
+        const m = win.match(/^[\s\S]*[.!?;。！？；]\s/);
+        if (m) cut = m[0].length;
+        if (!cut) {
+          const sp = rest.lastIndexOf(' ', max);
+          cut = sp > max * 0.5 ? sp : max;
+        }
+        parts.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
+      }
+      if (rest) parts.push(rest);
+      return parts;
+    }
+    async function translateMyMemory(text) {
+      const chunks = splitForMyMemory(text, 450);
+      let out = '';
+      for (const chunk of chunks) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent('en|zh-CN')}`;
+        const data = await fetchJsonTimed(url, {}, 15000);
+        const t = String(data?.responseData?.translatedText || '').trim();
+        if (Number(data?.responseStatus) !== 200 || !t) throw new Error(data?.responseDetails || '备用翻译服务不可用');
+        if (out && !/[。！？；.!?;]$/.test(out)) out += ' ';
+        out += t;
+        await sleep(150);
+      }
+      return out;
+    }
+    async function translateText(text) {
+      const src = String(text || '').trim();
+      if (!src) return '';
+      const cached = getZhCache(src);
+      if (cached) return cached;
+      let lastErr = null;
+      for (const fn of [translateSimply, translateMyMemory]) {
+        try {
+          const out = await enqueueTranslate(() => fn(src));
+          if (out) { setZhCache(src, out); return out; }
+        } catch (err) { lastErr = err; }
+      }
+      throw lastErr || new Error('翻译失败');
+    }
+
     // ===== Favorites helpers =====
     function isFav(id) { return state.favorites.some(f => f.id === String(id)); }
     function findModById(id) {
@@ -1092,6 +1272,7 @@
       const id = mod.id;
       const fav = isFav(id);
       const name = mod.name;
+      const zhName = zhNameFor(mod);
       const logo = mod.logo;
       const fallback = (name.trim()[0] || '?').toUpperCase();
       return `
@@ -1102,7 +1283,7 @@
         </div>
         <div class="mod-body">
           <div class="mod-head">
-            <h3 class="mod-name"><button class="link-btn" type="button" data-action="detail" data-mod-id="${esc(id)}">${esc(name)}</button></h3>
+            <h3 class="mod-name"><button class="link-btn" type="button" data-action="detail" data-mod-id="${esc(id)}">${esc(name)}</button>${zhName ? `<span class="zh-name" title="中文名">${esc(zhName)}</span>` : ''}</h3>
             <button class="icon-btn fav-btn" type="button" data-action="fav" data-mod-id="${esc(id)}" aria-pressed="${fav}" aria-label="${esc((fav ? '取消收藏 ' : '收藏 ') + name)}" title="${fav ? '取消收藏' : '收藏'}">${icon('star', 20)}</button>
           </div>
           <p class="mod-author">by ${esc(mod.authors || '未知作者')}</p>
@@ -1238,6 +1419,7 @@
       const status = state.favStatus[fav.id];
       const busy = state.batchRunning;
       const checked = state.selected.has(fav.id);
+      const favZh = zhNameFor(fav);
       return `
       <article class="fav-item${checked ? ' is-selected' : ''}" data-mod-id="${esc(fav.id)}">
         <label class="fav-check" title="选择此模组">
@@ -1250,6 +1432,7 @@
         <div class="fav-main">
           <div class="fav-title-row">
             <button class="link-btn fav-name" type="button" data-action="detail" data-mod-id="${esc(fav.id)}">${esc(fav.name)}</button>
+            ${favZh ? `<span class="zh-name" title="中文名">${esc(favZh)}</span>` : ''}
             ${fav.authors ? `<span class="chip-muted">by ${esc(fav.authors)}</span>` : ''}
           </div>
           ${fav.summary ? `<p class="fav-summary">${esc(fav.summary)}</p>` : ''}
@@ -1548,11 +1731,17 @@
       if (unresolved && d.depLoading) {
         return `<div class="dep-line"><span class="dep-label">${label}：</span><span class="dep-loading"><span class="spinner spinner-xs" aria-hidden="true"></span> 读取中…</span></div>`;
       }
+      const chipText = pid => {
+        const info = d.depNames && d.depNames[pid];
+        const nm = depName(d, pid);
+        const z = zhNameFor({ name: nm, slug: info && info.slug });
+        return `${esc(nm)}${z ? `<span class="zh-inline">${esc(z)}</span>` : ''}`;
+      };
       const chips = [];
       for (const e of groups.required) {
         if (e.pid) {
           const nm = depName(d, e.pid);
-          chips.push(`<button class="dep-chip" type="button" data-action="detail" data-mod-id="${esc(e.pid)}" title="查看 ${esc(nm)} 详情">${esc(nm)}</button>`);
+          chips.push(`<button class="dep-chip" type="button" data-action="detail" data-mod-id="${esc(e.pid)}" title="查看 ${esc(nm)} 详情">${chipText(e.pid)}</button>`);
         } else {
           chips.push(`<span class="dep-chip dep-static">${esc(e.fileName || '未知模组')}</span>`);
         }
@@ -1560,7 +1749,7 @@
       for (const e of groups.optional) {
         if (e.pid) {
           const nm = depName(d, e.pid);
-          chips.push(`<button class="dep-chip dep-optional" type="button" data-action="detail" data-mod-id="${esc(e.pid)}" title="查看 ${esc(nm)} 详情"><span class="dep-tag">可选</span>${esc(nm)}</button>`);
+          chips.push(`<button class="dep-chip dep-optional" type="button" data-action="detail" data-mod-id="${esc(e.pid)}" title="查看 ${esc(nm)} 详情"><span class="dep-tag">可选</span>${chipText(e.pid)}</button>`);
         } else {
           chips.push(`<span class="dep-chip dep-optional dep-static"><span class="dep-tag">可选</span>${esc(e.fileName || '未知模组')}</span>`);
         }
@@ -1626,13 +1815,26 @@
       const versionLabel = d.version || state.gameVersion;
       const loaderValue = d.loader != null ? d.loader : state.loader;
       const descText = truncateText(markdownToText(mod.description || ''), 1800);
-      const descLong = descText.length > 160;
+      const zhName = zhNameFor(mod);
+      const zh = d.zh || { status: 'idle', key: '', error: '', summary: '', desc: '', show: true };
+      const zhShown = zh.status === 'done' && zh.show;
+      const displaySummary = zhShown && zh.summary ? zh.summary : summary;
+      const displayDesc = zhShown && zh.desc ? zh.desc : descText;
+      const descLong = displayDesc.length > 160;
       const descExpanded = !!d.descExpanded;
-      const descHtml = descText ? `
+      const descHtml = displayDesc ? `
         <div class="detail-desc-wrap">
-          <p class="detail-desc${descLong && !descExpanded ? ' is-collapsed' : ''}" id="detailDesc">${esc(descText)}</p>
+          <p class="detail-desc${descLong && !descExpanded ? ' is-collapsed' : ''}" id="detailDesc"${zhShown && zh.desc ? ' lang="zh-CN"' : ''}>${esc(displayDesc)}</p>
           ${descLong ? `<button class="link-btn desc-toggle" type="button" data-action="toggle-desc" aria-expanded="${descExpanded}" aria-controls="detailDesc"><span>${descExpanded ? '收起' : '展开全部'}</span>${icon(descExpanded ? 'chevronUp' : 'chevronDown', 16)}</button>` : ''}
         </div>` : '';
+      let zhBarHtml = '';
+      if (zh.status === 'loading') {
+        zhBarHtml = `<div class="zh-bar" role="status"><span class="spinner spinner-xs" aria-hidden="true"></span><span>正在翻译简介…</span></div>`;
+      } else if (zh.status === 'done') {
+        zhBarHtml = `<div class="zh-bar"><span class="zh-badge">${icon('languages', 14)} 机器翻译</span><button class="link-btn zh-toggle" type="button" data-action="toggle-zh" aria-pressed="${zhShown}">${zhShown ? '查看原文' : '显示中文'}</button></div>`;
+      } else if (zh.status === 'error') {
+        zhBarHtml = `<div class="zh-bar zh-error" role="status"><span>${esc(zh.error || '翻译失败')}</span><button class="link-btn zh-toggle" type="button" data-action="retry-zh">重试</button></div>`;
+      }
 
       const links = [];
       const site = safeUrl(mod.websiteUrl || '');
@@ -1658,7 +1860,7 @@
         <div class="detail-head-main">
           <div class="mod-logo" aria-hidden="true"><span>${esc(fallback)}</span>${logo ? `<img src="${esc(logo)}" alt="" width="56" height="56">` : ''}</div>
           <div class="detail-titles">
-            <h2 id="detailTitle">${esc(name)}</h2>
+            <h2 id="detailTitle">${esc(name)}${zhName ? `<span class="zh-name" title="中文名">${esc(zhName)}</span>` : ''}</h2>
             ${mod.authors ? `<p class="mod-author">by ${esc(mod.authors)}</p>` : ''}
           </div>
         </div>
@@ -1670,7 +1872,8 @@
       <div class="dialog-body detail-body">
         ${d.error && d.mod ? `<div class="inline-error" role="alert">${icon('alert', 16)} ${esc(d.error.message || '刷新模组信息失败')}</div>` : ''}
         ${d.loading && !d.mod ? skeletonDetailBody() : `
-          ${summary ? `<p class="detail-summary">${esc(summary)}</p>` : ''}
+          ${displaySummary ? `<p class="detail-summary"${zhShown && zh.summary ? ' lang="zh-CN"' : ''}>${esc(displaySummary)}</p>` : ''}
+          ${zhBarHtml}
           ${descHtml}
           ${links.length ? `<div class="detail-links">${links.map(l => `<a class="link-chip" href="${esc(l.href)}" target="_blank" rel="noopener">${icon('external', 14)} ${esc(l.label)}</a>`).join('')}</div>` : ''}
           <div class="detail-stats">
@@ -1732,6 +1935,7 @@
       }
       d.depLoading = depIds.size > 0;
       renderDetail();
+      ensureDetailTranslation();
       if (!depIds.size) return;
       const ids = Array.from(depIds);
       const map = {};
@@ -1741,7 +1945,7 @@
           const list = await mrFetch(`/projects?ids=${encodeURIComponent(JSON.stringify(chunk))}`);
           for (const pr of (Array.isArray(list) ? list : [])) {
             if (!pr || !pr.id) continue;
-            map[String(pr.id)] = { name: pr.title || pr.slug || String(pr.id) };
+            map[String(pr.id)] = { name: pr.title || pr.slug || String(pr.id), slug: String(pr.slug || '') };
           }
         }
       } catch { /* keep fallback labels */ }
@@ -1766,6 +1970,7 @@
         depNames: {},
         depLoading: false,
         descExpanded: false,
+        zh: { status: 'idle', key: '', error: '', summary: '', desc: '', show: true },
         version: state.gameVersion,
         loader: state.loader
       };
@@ -1811,6 +2016,64 @@
         btn.setAttribute('aria-expanded', String(d.descExpanded));
         btn.innerHTML = `<span>${d.descExpanded ? '收起' : '展开全部'}</span>${icon(d.descExpanded ? 'chevronUp' : 'chevronDown', 16)}`;
       }
+    }
+
+    function ensureDetailTranslation() {
+      const d = state.detail;
+      if (!d || !d.mod) return;
+      const srcSummary = String(d.mod.summary || '').trim();
+      const srcDesc = truncateText(markdownToText(d.mod.description || ''), 1800);
+      const needSummary = /[A-Za-z]{2}/.test(srcSummary);
+      const needDesc = /[A-Za-z]{3}/.test(srcDesc);
+      if (!needSummary && !needDesc) { d.zh.status = 'none'; return; }
+      const key = hashText(`${srcSummary}|${srcDesc}`);
+      if (d.zh.key === key && (d.zh.status === 'loading' || d.zh.status === 'done')) return;
+      d.zh.key = key;
+      const cs = needSummary ? getZhCache(srcSummary) : '';
+      const cd = needDesc ? getZhCache(srcDesc) : '';
+      if ((!needSummary || cs) && (!needDesc || cd)) {
+        d.zh.status = 'done';
+        d.zh.error = '';
+        d.zh.summary = cs;
+        d.zh.desc = cd;
+        if (state.detail === d) renderDetail();
+        return;
+      }
+      d.zh.status = 'loading';
+      d.zh.error = '';
+      renderDetail();
+      Promise.all([
+        needSummary ? (cs || translateText(srcSummary)) : Promise.resolve(''),
+        needDesc ? (cd || translateText(srcDesc)) : Promise.resolve('')
+      ]).then(([ts, td]) => {
+        if (state.detail !== d || d.zh.key !== key) return;
+        d.zh.summary = ts || '';
+        d.zh.desc = td || '';
+        d.zh.status = 'done';
+        d.zh.error = '';
+        renderDetail();
+      }).catch(err => {
+        if (state.detail !== d || d.zh.key !== key) return;
+        d.zh.status = 'error';
+        d.zh.error = err?.message || '翻译服务暂不可用';
+        renderDetail();
+      });
+    }
+
+    function toggleZhView() {
+      const d = state.detail;
+      if (!d || d.zh.status !== 'done') return;
+      d.zh.show = !d.zh.show;
+      renderDetail();
+    }
+
+    function retryZh() {
+      const d = state.detail;
+      if (!d) return;
+      d.zh.status = 'idle';
+      d.zh.key = '';
+      d.zh.error = '';
+      ensureDetailTranslation();
     }
 
     function cleanupDetail() {
@@ -1904,6 +2167,8 @@
         case 'dl-version': downloadDetailVersion(actionEl.dataset.versionId || ''); break;
         case 'retry-detail': retryDetail(); break;
         case 'toggle-desc': toggleDesc(); break;
+        case 'toggle-zh': toggleZhView(); break;
+        case 'retry-zh': retryZh(); break;
         case 'fav-download': downloadOneFav(modId); break;
         case 'fav-remove': removeFavorite(modId); break;
         case 'goto-search': gotoView('search'); break;
