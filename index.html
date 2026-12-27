@@ -389,6 +389,27 @@
     .status-pill.ok { background: var(--color-accent-soft); color: #86EFAC; border-color: rgba(34, 197, 94, 0.32); }
     .status-pill.missing { background: var(--color-warn-soft); color: #FCD34D; border-color: rgba(245, 158, 11, 0.32); }
     .status-pill.error { background: var(--color-danger-soft); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.32); }
+    .batch-selinfo { margin-left: 10px; font-family: var(--font-heading); font-size: 13px; color: var(--color-muted-foreground); }
+    .select-all {
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 44px; padding: 0 8px; border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 500; color: var(--color-foreground);
+      cursor: pointer; user-select: none;
+      transition: background var(--transition);
+    }
+    .select-all:hover { background: rgba(148, 163, 184, 0.08); }
+    .select-all input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+    .select-all input:disabled { cursor: not-allowed; }
+    .fav-check {
+      flex: 0 0 auto; width: 44px; height: 44px; margin: -6px 0 -6px -8px;
+      display: grid; place-items: center;
+      border-radius: var(--radius-md); cursor: pointer;
+      transition: background var(--transition);
+    }
+    .fav-check:hover { background: rgba(148, 163, 184, 0.08); }
+    .fav-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+    .fav-check input:disabled { cursor: not-allowed; }
+    .fav-item.is-selected { border-color: rgba(34, 197, 94, 0.42); background: linear-gradient(0deg, rgba(34, 197, 94, 0.04), rgba(34, 197, 94, 0.04)), var(--color-card); }
 
     /* ===== Dialogs ===== */
     dialog.dialog {
@@ -454,6 +475,24 @@
     .rel-1 { background: var(--color-accent-soft); color: #86EFAC; }
     .rel-2 { background: var(--color-warn-soft); color: #FCD34D; }
     .rel-3 { background: rgba(148, 163, 184, 0.14); color: #CBD5E1; }
+    .dep-line { margin-top: 7px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--color-muted-foreground); }
+    .dep-label { font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.04em; color: var(--color-muted-foreground); }
+    .dep-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 28px; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--color-border-subtle);
+      background: rgba(39, 47, 66, 0.55);
+      color: #E2E8F0; font-size: 13px; font-weight: 500; line-height: 1.3;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition), background var(--transition);
+    }
+    button.dep-chip:hover { border-color: rgba(34, 197, 94, 0.45); color: #86EFAC; }
+    .dep-chip.dep-optional { border-style: dashed; color: #CBD5E1; }
+    .dep-chip.dep-incompatible { color: #FCA5A5; border-color: rgba(239, 68, 68, 0.35); }
+    .dep-chip.dep-static { cursor: default; }
+    .dep-tag { font-size: 12px; font-weight: 400; color: var(--color-muted-foreground); }
+    .dep-loading { display: inline-flex; align-items: center; gap: 6px; }
+    .dep-none { color: var(--color-muted-foreground); }
     .files-empty { margin: 0; padding: 16px; border: 1px dashed var(--color-control-border); border-radius: var(--radius-md); font-size: 14px; color: var(--color-muted-foreground); }
     .files-loading { display: flex; flex-direction: column; gap: 8px; }
     .inline-error {
@@ -646,13 +685,15 @@
       </div>
       <div class="batch-bar" id="batchBar" hidden>
         <div class="batch-info">
-          <div>下载目标：<strong id="batchTarget">—</strong></div>
-          <p class="batch-hint" id="batchHint">点击“一键下载全部”后，将为每个收藏模组匹配该版本下最新的可下载版本（优先正式版），并逐个触发下载。若浏览器询问“是否允许下载多个文件”，请选择允许。</p>
+          <div>下载目标：<strong id="batchTarget">—</strong><span class="batch-selinfo" id="batchSelInfo">已选 0 个</span></div>
+          <p class="batch-hint" id="batchHint">勾选模组后点“下载所选”，或直接点“全部下载”。将为每个模组匹配该版本下最新的可下载版本（优先正式版），并逐个触发下载。若浏览器询问“是否允许下载多个文件”，请选择允许。</p>
           <p class="batch-warn" id="batchWarn" hidden>未限定加载器：将在该游戏版本的版本中取最新版，可能匹配到其他加载器的 jar。建议先在上方选择加载器。</p>
           <p class="batch-progress" id="batchProgress" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="batch-actions">
-          <button class="btn btn-primary" id="batchBtn" type="button" aria-describedby="batchHint"></button>
+          <label class="select-all" for="selectAllFavs"><input type="checkbox" id="selectAllFavs"><span>全选</span></label>
+          <button class="btn btn-primary" id="batchSelectedBtn" type="button" aria-describedby="batchHint"></button>
+          <button class="btn btn-secondary" id="batchAllBtn" type="button" aria-describedby="batchHint"></button>
           <button class="btn btn-secondary btn-sm" id="stopBatchBtn" type="button" hidden>停止</button>
           <button class="btn btn-danger-ghost btn-sm" id="clearFavBtn" type="button">清空</button>
         </div>
@@ -858,6 +899,7 @@
       searchReqId: 0,
       searchAbort: null,
       favorites: normalizeFavorites(loadJSON(LS.favorites, [])),
+      selected: new Set(),
       favStatus: {},
       batchRunning: false,
       batchCancel: false,
@@ -891,7 +933,10 @@
       batchTarget: $('#batchTarget'),
       batchWarn: $('#batchWarn'),
       batchProgress: $('#batchProgress'),
-      batchBtn: $('#batchBtn'),
+      batchSelInfo: $('#batchSelInfo'),
+      selectAllFavs: $('#selectAllFavs'),
+      batchSelectedBtn: $('#batchSelectedBtn'),
+      batchAllBtn: $('#batchAllBtn'),
       stopBatchBtn: $('#stopBatchBtn'),
       clearFavBtn: $('#clearFavBtn'),
       favBody: $('#favBody'),
@@ -1181,8 +1226,12 @@
       const fallback = (fav.name.trim()[0] || '?').toUpperCase();
       const status = state.favStatus[fav.id];
       const busy = state.batchRunning;
+      const checked = state.selected.has(fav.id);
       return `
-      <article class="fav-item" data-mod-id="${esc(fav.id)}">
+      <article class="fav-item${checked ? ' is-selected' : ''}" data-mod-id="${esc(fav.id)}">
+        <label class="fav-check" title="选择此模组">
+          <input type="checkbox" data-fav-select="${esc(fav.id)}" ${checked ? 'checked' : ''} ${busy ? 'disabled' : ''} aria-label="选择 ${esc(fav.name)}">
+        </label>
         <div class="mod-logo" aria-hidden="true">
           <span>${esc(fallback)}</span>
           ${logo ? `<img src="${esc(logo)}" alt="" width="52" height="52" loading="lazy" decoding="async">` : ''}
@@ -1204,11 +1253,16 @@
 
     function renderFavorites() {
       const favs = state.favorites;
+      for (const id of Array.from(state.selected)) {
+        if (!favs.some(f => f.id === id)) state.selected.delete(id);
+      }
+      const selCount = state.selected.size;
       el.favMeta.textContent = favs.length
         ? `共 ${favs.length} 个模组 · 目标版本 ${state.gameVersion} · ${loaderLabel(state.loader)}`
         : '';
       el.batchBar.hidden = !favs.length;
       el.batchTarget.textContent = `${state.gameVersion} · ${loaderLabel(state.loader)}`;
+      el.batchSelInfo.textContent = `已选 ${selCount} / ${favs.length}`;
       el.batchWarn.hidden = state.loader !== '';
       el.clearFavBtn.disabled = state.batchRunning;
       el.stopBatchBtn.hidden = !state.batchRunning;
@@ -1216,14 +1270,21 @@
       el.batchProgress.hidden = !state.batchRunning;
       el.versionSelect.disabled = state.batchRunning;
       el.loaderSelect.disabled = state.batchRunning;
+      el.selectAllFavs.disabled = state.batchRunning || !favs.length;
 
       if (state.batchRunning) {
-        el.batchBtn.disabled = true;
-        el.batchBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>正在下载 ${Math.min(state.batchDone, state.batchTotal)}/${state.batchTotal}…</span>`;
+        el.batchSelectedBtn.disabled = true;
+        el.batchAllBtn.disabled = true;
+        el.batchSelectedBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>正在下载 ${Math.min(state.batchDone, state.batchTotal)}/${state.batchTotal}…</span>`;
+        el.batchAllBtn.innerHTML = `${icon('download', 18)}<span>全部下载（${favs.length}）</span>`;
         el.batchProgress.textContent = `正在处理第 ${Math.min(state.batchDone + 1, state.batchTotal)} / ${state.batchTotal} 个模组…（先匹配版本，再逐个触发下载）`;
       } else {
-        el.batchBtn.disabled = !favs.length;
-        el.batchBtn.innerHTML = `${icon('download', 18)}<span>一键下载全部（${favs.length}）</span>`;
+        el.selectAllFavs.checked = favs.length > 0 && selCount === favs.length;
+        el.selectAllFavs.indeterminate = selCount > 0 && selCount < favs.length;
+        el.batchSelectedBtn.disabled = selCount === 0;
+        el.batchSelectedBtn.innerHTML = `${icon('download', 18)}<span>下载所选（${selCount}）</span>`;
+        el.batchAllBtn.disabled = !favs.length;
+        el.batchAllBtn.innerHTML = `${icon('download', 18)}<span>全部下载（${favs.length}）</span>`;
         el.batchProgress.textContent = '';
       }
 
@@ -1242,12 +1303,32 @@
       el.favBody.innerHTML = `<div class="fav-list">${favs.map(favItemHtml).join('')}</div>`;
     }
 
+    function updateSelectionUI() {
+      const favs = state.favorites;
+      const selCount = state.selected.size;
+      el.batchSelInfo.textContent = `已选 ${selCount} / ${favs.length}`;
+      if (!state.batchRunning) {
+        el.selectAllFavs.checked = favs.length > 0 && selCount === favs.length;
+        el.selectAllFavs.indeterminate = selCount > 0 && selCount < favs.length;
+        el.batchSelectedBtn.disabled = selCount === 0;
+        el.batchSelectedBtn.innerHTML = `${icon('download', 18)}<span>下载所选（${selCount}）</span>`;
+      }
+      $$('.fav-item', el.favBody).forEach(item => {
+        const id = item.dataset.modId;
+        const on = state.selected.has(id);
+        item.classList.toggle('is-selected', on);
+        const cb = item.querySelector('[data-fav-select]');
+        if (cb) cb.checked = on;
+      });
+    }
+
     function toggleFavorite(modOrId) {
       const id = String(typeof modOrId === 'object' ? modOrId.id : modOrId);
       const idx = state.favorites.findIndex(f => f.id === id);
       if (idx >= 0) {
         const removed = state.favorites[idx];
         state.favorites.splice(idx, 1);
+        state.selected.delete(id);
         delete state.favStatus[id];
         toast(`已取消收藏「${removed.name}」`);
       } else {
@@ -1268,6 +1349,7 @@
       if (idx < 0) return;
       const removed = state.favorites[idx];
       state.favorites.splice(idx, 1);
+      state.selected.delete(id);
       delete state.favStatus[id];
       saveFavorites();
       syncFavButtons();
@@ -1280,6 +1362,7 @@
       if (state.batchRunning || !state.favorites.length) return;
       if (!window.confirm('确定清空收藏夹？此操作不可撤销。')) return;
       state.favorites = [];
+      state.selected.clear();
       state.favStatus = {};
       saveFavorites();
       syncFavButtons();
@@ -1353,9 +1436,10 @@
       }
     }
 
-    async function startBatch() {
+    async function startBatch(mode) {
       if (state.batchRunning) return;
-      const ids = state.favorites.map(f => f.id);
+      const favIds = state.favorites.map(f => f.id);
+      const ids = mode === 'all' ? favIds : favIds.filter(id => state.selected.has(id));
       if (!ids.length) return;
       const target = { version: state.gameVersion, loader: state.loader };
       const targetLabel = `${target.version}${target.loader ? ' · ' + loaderLabel(target.loader) : ''}`;
@@ -1363,7 +1447,7 @@
       state.batchCancel = false;
       state.batchDone = 0;
       state.batchTotal = ids.length;
-      state.favStatus = {};
+      ids.forEach(id => { delete state.favStatus[id]; });
       renderFavorites();
       let ok = 0, skipped = 0, failed = 0;
       for (let i = 0; i < ids.length; i++) {
@@ -1401,8 +1485,9 @@
 
     function updateBatchProgress() {
       if (!state.batchRunning) return;
-      el.batchBtn.disabled = true;
-      el.batchBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>正在下载 ${Math.min(state.batchDone, state.batchTotal)}/${state.batchTotal}…</span>`;
+      el.batchSelectedBtn.disabled = true;
+      el.batchAllBtn.disabled = true;
+      el.batchSelectedBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>正在下载 ${Math.min(state.batchDone, state.batchTotal)}/${state.batchTotal}…</span>`;
       el.batchProgress.hidden = false;
       el.batchProgress.textContent = `正在处理第 ${Math.min(state.batchDone + 1, state.batchTotal)} / ${state.batchTotal} 个模组…（先匹配版本，再逐个触发下载）`;
     }
@@ -1424,7 +1509,59 @@
       return { chip: 'rel-3', char: 'A', label: '内测版' };
     }
 
-    function versionRowHtml(version) {
+    function depName(d, id) {
+      const info = d.depNames && d.depNames[id];
+      return (info && info.name) || `Mod ${id}`;
+    }
+
+    function depsHtml(version, d) {
+      const raw = Array.isArray(version.dependencies) ? version.dependencies : [];
+      const groups = { required: [], optional: [], incompatible: [] };
+      const seen = new Set();
+      for (const dep of raw) {
+        if (!dep) continue;
+        const type = dep.dependency_type;
+        if (type === 'embedded' || !groups[type]) continue;
+        const pid = dep.project_id ? String(dep.project_id) : '';
+        if (pid && pid === String(d.id)) continue;
+        const key = `${type}:${pid || dep.file_name || dep.version_id || ''}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        groups[type].push({ pid, fileName: dep.file_name || '' });
+      }
+      const total = groups.required.length + groups.optional.length + groups.incompatible.length;
+      if (!total) return `<div class="dep-line dep-none">前置模组：无</div>`;
+      const label = groups.required.length ? '前置模组' : '相关依赖';
+      const entries = [...groups.required, ...groups.optional];
+      const unresolved = entries.some(e => e.pid && !(d.depNames && d.depNames[e.pid]));
+      if (unresolved && d.depLoading) {
+        return `<div class="dep-line"><span class="dep-label">${label}：</span><span class="dep-loading"><span class="spinner spinner-xs" aria-hidden="true"></span> 读取中…</span></div>`;
+      }
+      const chips = [];
+      for (const e of groups.required) {
+        if (e.pid) {
+          const nm = depName(d, e.pid);
+          chips.push(`<button class="dep-chip" type="button" data-action="detail" data-mod-id="${esc(e.pid)}" title="查看 ${esc(nm)} 详情">${esc(nm)}</button>`);
+        } else {
+          chips.push(`<span class="dep-chip dep-static">${esc(e.fileName || '未知模组')}</span>`);
+        }
+      }
+      for (const e of groups.optional) {
+        if (e.pid) {
+          const nm = depName(d, e.pid);
+          chips.push(`<button class="dep-chip dep-optional" type="button" data-action="detail" data-mod-id="${esc(e.pid)}" title="查看 ${esc(nm)} 详情"><span class="dep-tag">可选</span>${esc(nm)}</button>`);
+        } else {
+          chips.push(`<span class="dep-chip dep-optional dep-static"><span class="dep-tag">可选</span>${esc(e.fileName || '未知模组')}</span>`);
+        }
+      }
+      for (const e of groups.incompatible) {
+        const nm = e.pid ? depName(d, e.pid) : (e.fileName || '未知模组');
+        chips.push(`<span class="dep-chip dep-incompatible dep-static" title="与此模组不兼容"><span class="dep-tag">不兼容</span>${esc(nm)}</span>`);
+      }
+      return `<div class="dep-line"><span class="dep-label">${label}：</span>${chips.join('')}</div>`;
+    }
+
+    function versionRowHtml(version, d) {
       const file = versionFile(version);
       const rel = releaseMeta(version.version_type);
       const name = versionDisplayName(version, file);
@@ -1434,6 +1571,7 @@
         <div class="file-main">
           <div class="file-title"><span class="release-chip ${rel.chip}" title="${rel.label}" aria-label="${rel.label}">${rel.char}</span><span>${esc(name)}</span></div>
           <div class="file-sub">${esc(meta)}</div>
+          ${depsHtml(version, d)}
         </div>
         <button class="btn btn-secondary btn-sm" type="button" data-action="dl-version" data-version-id="${esc(String(version.id))}">${icon('download', 16)} 下载</button>
       </li>`;
@@ -1494,7 +1632,7 @@
       } else if (!d.versions.length) {
         filesHtml = `<p class="files-empty">${esc(versionLabel)}${loaderValue ? ' · ' + esc(loaderLabel(loaderValue)) : ' · 全部加载器'} 下暂无可用版本。可以切换游戏版本或加载器后再看。</p>`;
       } else {
-        filesHtml = `<ul class="file-list">${d.versions.map(versionRowHtml).join('')}</ul>`;
+        filesHtml = `<ul class="file-list">${d.versions.map(v => versionRowHtml(v, d)).join('')}</ul>`;
       }
 
       el.detailContent.innerHTML = `
@@ -1565,6 +1703,33 @@
         d.versionsError = versRes.reason;
       }
       d.versionsLoading = false;
+      const depIds = new Set();
+      for (const v of d.versions) {
+        for (const dep of (Array.isArray(v.dependencies) ? v.dependencies : [])) {
+          if (!dep || !dep.project_id || dep.dependency_type === 'embedded') continue;
+          const pid = String(dep.project_id);
+          if (pid === String(d.id) || d.depNames[pid]) continue;
+          depIds.add(pid);
+        }
+      }
+      d.depLoading = depIds.size > 0;
+      renderDetail();
+      if (!depIds.size) return;
+      const ids = Array.from(depIds);
+      const map = {};
+      try {
+        for (let i = 0; i < ids.length; i += 100) {
+          const chunk = ids.slice(i, i + 100);
+          const list = await mrFetch(`/projects?ids=${encodeURIComponent(JSON.stringify(chunk))}`);
+          for (const pr of (Array.isArray(list) ? list : [])) {
+            if (!pr || !pr.id) continue;
+            map[String(pr.id)] = { name: pr.title || pr.slug || String(pr.id) };
+          }
+        }
+      } catch { /* keep fallback labels */ }
+      if (token !== state.detailToken || !state.detail) return;
+      d.depNames = { ...d.depNames, ...map };
+      d.depLoading = false;
       renderDetail();
     }
 
@@ -1580,6 +1745,8 @@
         versions: [],
         versionsLoading: true,
         versionsError: null,
+        depNames: {},
+        depLoading: false,
         version: state.gameVersion,
         loader: state.loader
       };
@@ -1759,7 +1926,23 @@
         scrollToSearchTop();
       });
 
-      el.batchBtn.addEventListener('click', startBatch);
+      el.batchSelectedBtn.addEventListener('click', () => startBatch('selected'));
+      el.batchAllBtn.addEventListener('click', () => startBatch('all'));
+      el.selectAllFavs.addEventListener('change', () => {
+        if (state.batchRunning) return;
+        const favs = state.favorites;
+        if (el.selectAllFavs.checked) favs.forEach(f => state.selected.add(f.id));
+        else state.selected.clear();
+        updateSelectionUI();
+      });
+      el.favBody.addEventListener('change', e => {
+        const cb = e.target.closest('[data-fav-select]');
+        if (!cb || state.batchRunning) return;
+        const id = cb.dataset.favSelect;
+        if (cb.checked) state.selected.add(id);
+        else state.selected.delete(id);
+        updateSelectionUI();
+      });
       el.stopBatchBtn.addEventListener('click', () => {
         state.batchCancel = true;
         el.stopBatchBtn.disabled = true;
