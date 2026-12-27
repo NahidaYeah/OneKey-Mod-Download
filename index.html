@@ -441,7 +441,16 @@
     .detail-head-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
     .detail-body { padding-top: 16px; }
     .detail-summary { margin: 0 0 8px; font-size: 15px; color: #E2E8F0; }
-    .detail-desc { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: var(--color-muted-foreground); white-space: pre-line; overflow-wrap: anywhere; }
+    .detail-desc-wrap { margin: 0 0 14px; }
+    .detail-desc { margin: 0; font-size: 14px; line-height: 1.65; color: var(--color-muted-foreground); white-space: pre-line; overflow-wrap: anywhere; }
+    .detail-desc.is-collapsed { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .desc-toggle {
+      margin-top: 6px; margin-left: -8px; display: inline-flex; align-items: center; gap: 4px;
+      min-height: 36px; padding: 0 8px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 500; color: var(--color-accent);
+      transition: background var(--transition), color var(--transition);
+    }
+    .desc-toggle:hover { color: #86EFAC; text-decoration: none; background: rgba(34, 197, 94, 0.1); }
     .detail-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .link-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -756,7 +765,9 @@
       package: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/>',
       trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
       refresh: '<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
-      clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
+      clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+      chevronDown: '<path d="M6 9l6 6 6-6"/>',
+      chevronUp: '<path d="M18 15l-6-6-6 6"/>'
     };
 
     // ===== Tiny helpers =====
@@ -1615,6 +1626,13 @@
       const versionLabel = d.version || state.gameVersion;
       const loaderValue = d.loader != null ? d.loader : state.loader;
       const descText = truncateText(markdownToText(mod.description || ''), 1800);
+      const descLong = descText.length > 160;
+      const descExpanded = !!d.descExpanded;
+      const descHtml = descText ? `
+        <div class="detail-desc-wrap">
+          <p class="detail-desc${descLong && !descExpanded ? ' is-collapsed' : ''}" id="detailDesc">${esc(descText)}</p>
+          ${descLong ? `<button class="link-btn desc-toggle" type="button" data-action="toggle-desc" aria-expanded="${descExpanded}" aria-controls="detailDesc"><span>${descExpanded ? '收起' : '展开全部'}</span>${icon(descExpanded ? 'chevronUp' : 'chevronDown', 16)}</button>` : ''}
+        </div>` : '';
 
       const links = [];
       const site = safeUrl(mod.websiteUrl || '');
@@ -1653,7 +1671,7 @@
         ${d.error && d.mod ? `<div class="inline-error" role="alert">${icon('alert', 16)} ${esc(d.error.message || '刷新模组信息失败')}</div>` : ''}
         ${d.loading && !d.mod ? skeletonDetailBody() : `
           ${summary ? `<p class="detail-summary">${esc(summary)}</p>` : ''}
-          ${descText ? `<p class="detail-desc">${esc(descText)}</p>` : ''}
+          ${descHtml}
           ${links.length ? `<div class="detail-links">${links.map(l => `<a class="link-chip" href="${esc(l.href)}" target="_blank" rel="noopener">${icon('external', 14)} ${esc(l.label)}</a>`).join('')}</div>` : ''}
           <div class="detail-stats">
             <span>下载量 <strong>${esc(formatCount(mod.downloadCount))}</strong></span>
@@ -1747,6 +1765,7 @@
         versionsError: null,
         depNames: {},
         depLoading: false,
+        descExpanded: false,
         version: state.gameVersion,
         loader: state.loader
       };
@@ -1778,6 +1797,20 @@
       const token = ++state.detailToken;
       renderDetail();
       loadDetail(token);
+    }
+
+    function toggleDesc() {
+      const d = state.detail;
+      if (!d) return;
+      const descEl = $('#detailDesc');
+      if (!descEl) return;
+      d.descExpanded = !d.descExpanded;
+      descEl.classList.toggle('is-collapsed', !d.descExpanded);
+      const btn = el.detailContent.querySelector('[data-action="toggle-desc"]');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(d.descExpanded));
+        btn.innerHTML = `<span>${d.descExpanded ? '收起' : '展开全部'}</span>${icon(d.descExpanded ? 'chevronUp' : 'chevronDown', 16)}`;
+      }
     }
 
     function cleanupDetail() {
@@ -1870,6 +1903,7 @@
         case 'detail': openDetail(modId); break;
         case 'dl-version': downloadDetailVersion(actionEl.dataset.versionId || ''); break;
         case 'retry-detail': retryDetail(); break;
+        case 'toggle-desc': toggleDesc(); break;
         case 'fav-download': downloadOneFav(modId); break;
         case 'fav-remove': removeFavorite(modId); break;
         case 'goto-search': gotoView('search'); break;
