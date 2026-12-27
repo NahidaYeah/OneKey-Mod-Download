@@ -437,6 +437,8 @@
     /* Detail dialog */
     .detail-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--color-border-subtle); }
     .detail-head-main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; }
+    .detail-back { margin: 6px -6px 0 -8px; }
+    .detail-back:hover:not(:disabled) { color: var(--color-accent); }
     .detail-head .mod-logo { width: 56px; height: 56px; font-size: 22px; }
     .detail-titles { flex: 1; min-width: 0; }
     .detail-titles h2 { margin: 0; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -591,6 +593,7 @@
       .dialog-body { padding: 4px 16px 16px; }
       .detail-head { padding: 14px 16px 12px; }
       .detail-head .mod-logo { width: 48px; height: 48px; font-size: 19px; }
+      .detail-back { margin-top: 2px; }
       .footer-inner { padding: 16px 14px; }
     }
     @media (max-width: 480px) {
@@ -780,6 +783,7 @@
       clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
       chevronDown: '<path d="M6 9l6 6 6-6"/>',
       chevronUp: '<path d="M18 15l-6-6-6 6"/>',
+      arrowLeft: '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
       languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>'
     };
 
@@ -996,7 +1000,8 @@
       batchDone: 0,
       batchTotal: 0,
       detail: null,
-      detailToken: 0
+      detailToken: 0,
+      detailHistory: []
     };
 
     // ===== DOM refs =====
@@ -1779,9 +1784,13 @@
 
     function renderDetailError(d) {
       const name = d.mod?.name || `Mod ${d.id}`;
+      const backHtml = state.detailHistory.length
+        ? `<button class="icon-btn detail-back" type="button" data-action="detail-back" aria-label="返回上一个模组" title="返回上一个模组">${icon('arrowLeft', 20)}</button>`
+        : '';
       el.detailContent.innerHTML = `
       <div class="detail-head">
         <div class="detail-head-main">
+          ${backHtml}
           <div class="detail-titles">
             <h2 id="detailTitle">${esc(name)}</h2>
           </div>
@@ -1858,6 +1867,7 @@
       el.detailContent.innerHTML = `
       <div class="detail-head">
         <div class="detail-head-main">
+          ${state.detailHistory.length ? `<button class="icon-btn detail-back" type="button" data-action="detail-back" aria-label="返回上一个模组" title="返回上一个模组">${icon('arrowLeft', 20)}</button>` : ''}
           <div class="mod-logo" aria-hidden="true"><span>${esc(fallback)}</span>${logo ? `<img src="${esc(logo)}" alt="" width="56" height="56">` : ''}</div>
           <div class="detail-titles">
             <h2 id="detailTitle">${esc(name)}${zhName ? `<span class="zh-name" title="中文名">${esc(zhName)}</span>` : ''}</h2>
@@ -1887,6 +1897,11 @@
           </section>
         `}
       </div>`;
+      if (d.restoreScroll != null) {
+        const body = el.detailContent.querySelector('.dialog-body');
+        if (body) body.scrollTop = Math.min(d.restoreScroll, Math.max(0, body.scrollHeight - body.clientHeight));
+        if (!d.loading && !d.versionsLoading && !d.depLoading && zh.status !== 'loading' && zh.status !== 'idle') d.restoreScroll = null;
+      }
     }
 
     async function loadDetail(token) {
@@ -1955,9 +1970,18 @@
       renderDetail();
     }
 
-    function openDetail(modId) {
+    function openDetail(modId, options = {}) {
       const id = String(modId || '');
       if (!id) return;
+      const dialogOpen = el.detailDialog.open && !!state.detail;
+      if (!options.fromHistory) {
+        if (dialogOpen && String(state.detail.id) !== id) {
+          const prevBody = el.detailContent.querySelector('.dialog-body');
+          state.detailHistory.push({ id: String(state.detail.id), scroll: prevBody ? prevBody.scrollTop : 0 });
+        } else if (!dialogOpen) {
+          state.detailHistory = [];
+        }
+      }
       const cached = state.results.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
       state.detail = {
         id,
@@ -1971,6 +1995,7 @@
         depLoading: false,
         descExpanded: false,
         zh: { status: 'idle', key: '', error: '', summary: '', desc: '', show: true },
+        restoreScroll: options.fromHistory ? (options.restoreScroll ?? null) : null,
         version: state.gameVersion,
         loader: state.loader
       };
@@ -1978,6 +2003,12 @@
       renderDetail();
       if (!el.detailDialog.open) el.detailDialog.showModal();
       loadDetail(token);
+    }
+
+    function goBackDetail() {
+      if (!state.detailHistory.length) return;
+      const entry = state.detailHistory.pop();
+      openDetail(entry.id, { fromHistory: true, restoreScroll: entry.scroll });
     }
 
     function refreshDetail() {
@@ -2079,6 +2110,7 @@
     function cleanupDetail() {
       state.detailToken++;
       state.detail = null;
+      state.detailHistory = [];
       el.detailContent.innerHTML = '';
     }
     function closeDetailDialog() {
@@ -2164,6 +2196,7 @@
         case 'fav': toggleFavorite(modId); break;
         case 'fav-detail': toggleFavorite(modId); break;
         case 'detail': openDetail(modId); break;
+        case 'detail-back': goBackDetail(); break;
         case 'dl-version': downloadDetailVersion(actionEl.dataset.versionId || ''); break;
         case 'retry-detail': retryDetail(); break;
         case 'toggle-desc': toggleDesc(); break;
