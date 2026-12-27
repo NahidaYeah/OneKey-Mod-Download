@@ -230,6 +230,28 @@
     .zh-match-title .icon { color: var(--color-accent); }
     .zh-match-title .muted { font-family: var(--font-heading); font-size: 12px; font-weight: 500; }
     .zh-more-empty { margin: 6px 0 0; font-size: 14px; color: var(--color-muted-foreground); }
+    /* ===== Modpack mod list ===== */
+    .file-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: 0 0 auto; }
+    .mp-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 10px; }
+    .mp-panel-head h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 16px; }
+    .mp-panel-head h3 .muted { font-family: var(--font-heading); font-size: 12px; font-weight: 500; }
+    .mp-back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px 0 4px; border-radius: var(--radius-md); color: var(--color-accent); font-size: 13px; font-weight: 500; }
+    .mp-back:hover { color: #86EFAC; text-decoration: none; background: rgba(34, 197, 94, 0.1); }
+    .mp-hint, .mp-import-note { margin: 0 0 10px; font-size: 13px; line-height: 1.55; color: var(--color-muted-foreground); }
+    .mp-import-note { color: #86EFAC; }
+    .mp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; }
+    .mp-actions .select-all { min-height: 40px; }
+    .mp-count { font-family: var(--font-heading); font-size: 13px; color: var(--color-muted-foreground); }
+    .mp-mod-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .mp-mod { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--color-background); border: 1px solid var(--color-border-subtle); }
+    .mp-mod.is-selected { border-color: rgba(34, 197, 94, 0.42); }
+    .mp-mod .fav-check { width: 36px; height: 36px; margin: -2px 0 0 -4px; }
+    .mp-mod-logo { position: relative; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--color-muted); font-family: var(--font-heading); font-weight: 700; font-size: 14px; }
+    .mp-mod-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mp-mod-main { flex: 1; min-width: 0; }
+    .mp-mod-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+    .mp-mod-summary { margin: 2px 0 0; font-size: 13px; color: var(--color-muted-foreground); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .mp-mods-loading { display: flex; flex-direction: column; gap: 6px; }
     #searchBody { transition: opacity var(--transition); }
     #searchBody.is-refreshing { opacity: 0.55; pointer-events: none; }
     .mod-card {
@@ -271,7 +293,7 @@
     }
     .mod-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 4px; font-size: 13px; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
     .mod-meta span { display: inline-flex; align-items: center; gap: 5px; }
-    .mod-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .mod-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
     /* ===== Buttons & icon buttons ===== */
     .btn {
@@ -604,6 +626,8 @@
     @media (max-width: 480px) {
       .file-row { flex-wrap: wrap; }
       .file-row > .btn { width: 100%; }
+      .file-row > .file-actions { width: 100%; }
+      .file-actions .btn { flex: 1 1 auto; }
     }
 
     /* ===== Reduced motion ===== */
@@ -641,6 +665,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
           收藏夹
           <span class="tab-count" id="favCount" aria-label="收藏数量">0</span>
+        </a>
+        <a class="tab" href="#modpacks" data-tab="modpacks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+          整合包
         </a>
       </nav>
 
@@ -701,6 +729,25 @@
         </button>
         <span class="pager-info" id="pagerInfo"></span>
         <button class="btn btn-secondary btn-sm" id="nextPageBtn" type="button">
+          下一页
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </nav>
+    </section>
+
+    <section id="modpacksView" class="view" aria-labelledby="mpTitle" hidden>
+      <div class="results-head">
+        <h1 id="mpTitle">整合包</h1>
+        <div class="results-meta" id="mpMeta" role="status" aria-live="polite"></div>
+      </div>
+      <div id="mpBody"></div>
+      <nav class="pager" id="mpPager" aria-label="整合包分页" hidden>
+        <button class="btn btn-secondary btn-sm" id="mpPrevBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>
+          上一页
+        </button>
+        <span class="pager-info" id="mpPagerInfo"></span>
+        <button class="btn btn-secondary btn-sm" id="mpNextBtn" type="button">
           下一页
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"/></svg>
         </button>
@@ -964,6 +1011,7 @@
     function fromProject(project, fallback) {
       const prev = fallback || {};
       const slug = String(project.slug || prev.slug || project.id);
+      const kindPath = project.project_type === 'modpack' ? 'modpack' : 'mod';
       return {
         id: String(project.id || prev.id),
         slug,
@@ -974,13 +1022,27 @@
         downloadCount: Number(project.downloads) || Number(prev.downloadCount) || 0,
         followers: Number(project.followers) || Number(prev.followers) || 0,
         dateModified: project.updated || prev.dateModified || '',
-        websiteUrl: safeUrl(`https://modrinth.com/mod/${encodeURIComponent(slug)}`),
+        websiteUrl: safeUrl(`https://modrinth.com/${kindPath}/${encodeURIComponent(slug)}`) || prev.websiteUrl || '',
         description: String(project.body || ''),
         links: {
           sourceUrl: safeUrl(project.source_url),
           issuesUrl: safeUrl(project.issues_url),
           wikiUrl: safeUrl(project.wiki_url)
         }
+      };
+    }
+    function fromMpHit(hit) {
+      return {
+        id: String(hit.project_id),
+        slug: String(hit.slug || ''),
+        name: String(hit.title || hit.slug || '未命名整合包'),
+        summary: String(hit.description || ''),
+        authors: String(hit.author || ''),
+        logo: safeUrl(hit.icon_url),
+        downloadCount: Number(hit.downloads) || 0,
+        followers: Number(hit.follows) || 0,
+        dateModified: hit.date_modified || '',
+        websiteUrl: safeUrl(`https://modrinth.com/modpack/${encodeURIComponent(hit.slug || hit.project_id)}`)
       };
     }
     function normalizeFavorites(raw) {
@@ -1001,7 +1063,7 @@
     // ===== State =====
     const prefs = loadJSON(LS.prefs, {}) || {};
     const state = {
-      view: location.hash === '#favorites' ? 'favorites' : 'search',
+      view: location.hash === '#favorites' ? 'favorites' : location.hash === '#modpacks' ? 'modpacks' : 'search',
       query: '',
       gameVersion: MC_VERSIONS.includes(prefs.gameVersion) ? prefs.gameVersion : MC_VERSIONS[0],
       loader: LOADERS.some(l => l.value === String(prefs.loader ?? '')) ? String(prefs.loader ?? '') : '',
@@ -1025,7 +1087,19 @@
       detailHistory: [],
       resolvedQuery: null,
       zhMatches: [],
-      pinnedExtra: 0
+      pinnedExtra: 0,
+      searchKey: '',
+      mp: {
+        index: 0,
+        totalCount: 0,
+        results: [],
+        loading: false,
+        error: null,
+        reqId: 0,
+        abort: null,
+        resolvedQuery: null
+      },
+      mpKey: ''
     };
 
     // ===== DOM refs =====
@@ -1047,6 +1121,14 @@
       pagerInfo: $('#pagerInfo'),
       prevPageBtn: $('#prevPageBtn'),
       nextPageBtn: $('#nextPageBtn'),
+      searchLabel: $('label[for="searchInput"]'),
+      modpacksView: $('#modpacksView'),
+      mpMeta: $('#mpMeta'),
+      mpBody: $('#mpBody'),
+      mpPager: $('#mpPager'),
+      mpPagerInfo: $('#mpPagerInfo'),
+      mpPrevBtn: $('#mpPrevBtn'),
+      mpNextBtn: $('#mpNextBtn'),
       favMeta: $('#favMeta'),
       batchBar: $('#batchBar'),
       batchTarget: $('#batchTarget'),
@@ -1301,23 +1383,24 @@
       return html + '</div>';
     }
 
-    function errorStateHtml(err) {
+    function errorStateHtml(err, retryAction = 'retry-search') {
       return `
       <div class="state state-error" role="alert">
         <div class="state-icon state-icon-error" aria-hidden="true">${icon('alert', 26)}</div>
         <h2>加载失败</h2>
         <p>${esc(err?.message || '发生未知错误')}</p>
         <div class="state-actions">
-          <button class="btn btn-secondary" type="button" data-action="retry-search">${icon('refresh', 18)} 重试</button>
+          <button class="btn btn-secondary" type="button" data-action="${esc(retryAction)}">${icon('refresh', 18)} 重试</button>
         </div>
       </div>`;
     }
 
-    function emptyStateHtml() {
+    function emptyStateHtml(kind = 'mod') {
+      const what = kind === 'modpack' ? '整合包' : '模组';
       return `
       <div class="state">
         <div class="state-icon" aria-hidden="true">${icon('search', 26)}</div>
-        <h2>没有找到匹配的模组</h2>
+        <h2>没有找到匹配的${what}</h2>
         <p>试试更换关键词，或把加载器放宽为“全部加载器”，再搜索一次。</p>
         <div class="state-actions">
           <button class="btn btn-secondary" type="button" data-action="reset-filters">${icon('refresh', 18)} 重置筛选条件</button>
@@ -1415,6 +1498,13 @@
 
     function hasCJK(text) { return /[\u3400-\u9fff]/.test(String(text || '')); }
 
+    function searchParamsKey() {
+      return JSON.stringify([state.query.trim(), state.gameVersion, state.loader, state.sortIndex]);
+    }
+    function runActiveSearch({ resetPage = false } = {}) {
+      return state.view === 'modpacks' ? runMpSearch({ resetPage }) : runSearch({ resetPage });
+    }
+
     function zhDictMatches(raw) {
       const q = String(raw || '').trim().toLowerCase();
       if (!q) return [];
@@ -1473,6 +1563,7 @@
       const reqId = ++state.searchReqId;
       state.loading = true;
       state.error = null;
+      state.searchKey = searchParamsKey();
 
       if (state.results.length) {
         el.searchBody.classList.add('is-refreshing');
@@ -1558,7 +1649,179 @@
       savePrefs();
       updateAllChrome();
       renderFavorites();
-      runSearch({ resetPage: true });
+      runActiveSearch({ resetPage: true });
+    }
+
+    // ===== Modpacks =====
+    function buildMpSearchParams(query = state.query) {
+      const facets = [['project_type:modpack']];
+      if (state.gameVersion) facets.push([`versions:${state.gameVersion}`]);
+      if (state.loader) facets.push([`categories:${state.loader}`]);
+      const params = new URLSearchParams();
+      if (query) params.set('query', query);
+      params.set('facets', JSON.stringify(facets));
+      params.set('index', state.sortIndex);
+      params.set('limit', String(PAGE_SIZE));
+      params.set('offset', String(state.mp.index));
+      return params;
+    }
+
+    async function runMpSearch({ resetPage = false } = {}) {
+      if (resetPage) state.mp.index = 0;
+      if (state.mp.abort) state.mp.abort.abort();
+      const controller = new AbortController();
+      state.mp.abort = controller;
+      const reqId = ++state.mp.reqId;
+      state.mp.loading = true;
+      state.mp.error = null;
+      state.mpKey = searchParamsKey();
+      renderMp();
+      try {
+        const rawQuery = state.query.trim();
+        let effectiveQuery = rawQuery;
+        let resolved = null;
+        if (rawQuery && hasCJK(rawQuery)) {
+          let en = '';
+          try { en = await translateQueryToEnglish(rawQuery); } catch { en = ''; }
+          if (reqId !== state.mp.reqId) return;
+          if (en) {
+            effectiveQuery = en;
+            resolved = { original: rawQuery, query: en, fallback: false };
+          }
+        }
+        const json = await mrFetch('/search?' + buildMpSearchParams(effectiveQuery).toString(), { signal: controller.signal });
+        if (reqId !== state.mp.reqId) return;
+        let hits = Array.isArray(json?.hits) ? json.hits : [];
+        let total = Number(json?.total_hits) || hits.length;
+        if (!hits.length && resolved && effectiveQuery !== rawQuery) {
+          const retry = await mrFetch('/search?' + buildMpSearchParams(rawQuery).toString(), { signal: controller.signal });
+          if (reqId !== state.mp.reqId) return;
+          const retryHits = Array.isArray(retry?.hits) ? retry.hits : [];
+          if (retryHits.length) {
+            hits = retryHits;
+            total = Number(retry?.total_hits) || retryHits.length;
+            resolved = { ...resolved, query: rawQuery, fallback: true };
+          }
+        }
+        state.mp.results = hits.map(fromMpHit);
+        state.mp.totalCount = total;
+        state.mp.resolvedQuery = resolved;
+        state.mp.loading = false;
+        state.mp.abort = null;
+        renderMp();
+      } catch (err) {
+        if (err?.name === 'AbortError' || reqId !== state.mp.reqId) return;
+        state.mp.loading = false;
+        state.mp.abort = null;
+        state.mp.error = err instanceof ApiError ? err : new ApiError('搜索整合包失败，请稍后重试', 0);
+        state.mp.results = [];
+        state.mp.totalCount = 0;
+        state.mp.resolvedQuery = null;
+        renderMp();
+      }
+    }
+
+    function updateMpMeta() {
+      const mp = state.mp;
+      if (mp.error) { el.mpMeta.textContent = ''; return; }
+      if (mp.loading && !mp.results.length) {
+        el.mpMeta.innerHTML = '<span class="spinner spinner-xs" aria-hidden="true"></span> 正在搜索整合包…';
+        return;
+      }
+      const total = mp.totalCount || mp.results.length;
+      const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const page = Math.floor(mp.index / PAGE_SIZE) + 1;
+      const bits = [`共 ${total.toLocaleString('zh-CN')} 个整合包`];
+      if (total > PAGE_SIZE) bits.push(`第 ${page} / ${pages} 页`);
+      const rq = mp.resolvedQuery;
+      if (rq && rq.original) {
+        if (!rq.fallback && rq.query && rq.query.toLowerCase() !== rq.original.toLowerCase()) {
+          bits.push(`中文“${rq.original}” → 按 “${rq.query}” 搜索`);
+        } else {
+          bits.push(`中文“${rq.original}”搜索`);
+        }
+      }
+      if (mp.loading) bits.push('更新中…');
+      el.mpMeta.textContent = bits.join(' · ');
+    }
+
+    function modpackCardHtml(p) {
+      const id = p.id;
+      const name = p.name;
+      const logo = p.logo;
+      const fallback = (name.trim()[0] || '?').toUpperCase();
+      return `
+      <article class="mod-card" data-modpack-id="${esc(id)}">
+        <div class="mod-logo" aria-hidden="true">
+          <span>${esc(fallback)}</span>
+          ${logo ? `<img src="${esc(logo)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ''}
+        </div>
+        <div class="mod-body">
+          <div class="mod-head">
+            <h3 class="mod-name"><button class="link-btn" type="button" data-action="mp-detail" data-mod-id="${esc(id)}">${esc(name)}</button></h3>
+          </div>
+          <p class="mod-author">by ${esc(p.authors || '未知作者')}</p>
+          <p class="mod-summary">${esc(p.summary || '暂无简介')}</p>
+          <div class="mod-meta">
+            <span>${icon('download', 15)} ${esc(formatCount(p.downloadCount))}</span>
+            <span>${icon('clock', 15)} ${esc(formatDate(p.dateModified))}</span>
+          </div>
+          <div class="mod-actions">
+            <button class="btn btn-secondary btn-sm" type="button" data-action="mp-detail" data-mod-id="${esc(id)}">${icon('package', 16)} 查看版本 / 模组</button>
+            <button class="btn btn-primary btn-sm" type="button" data-action="mp-download" data-mod-id="${esc(id)}">${icon('download', 16)} 下载整合包</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderMp() {
+      const mp = state.mp;
+      el.modpacksView.setAttribute('aria-busy', mp.loading ? 'true' : 'false');
+      if (mp.error) {
+        el.mpBody.innerHTML = errorStateHtml(mp.error, 'retry-mp');
+        el.mpPager.hidden = true;
+        updateMpMeta();
+        return;
+      }
+      if (mp.loading && !mp.results.length) {
+        el.mpBody.innerHTML = skeletonGrid(8);
+        el.mpPager.hidden = true;
+        updateMpMeta();
+        return;
+      }
+      if (!mp.results.length) {
+        el.mpBody.innerHTML = emptyStateHtml('modpack');
+        el.mpPager.hidden = true;
+        updateMpMeta();
+        return;
+      }
+      el.mpBody.innerHTML = `<div class="mod-grid">${mp.results.map(modpackCardHtml).join('')}</div>`;
+      const total = mp.totalCount || mp.results.length;
+      const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const page = Math.floor(mp.index / PAGE_SIZE) + 1;
+      el.mpPager.hidden = pages <= 1;
+      el.mpPagerInfo.textContent = `第 ${page} / ${pages} 页`;
+      el.mpPrevBtn.disabled = mp.index <= 0 || mp.loading;
+      el.mpNextBtn.disabled = page >= pages || mp.loading;
+      updateMpMeta();
+    }
+
+    async function downloadModpack(modId) {
+      const id = String(modId || '');
+      const mod = state.mp.results.find(m => m.id === id)
+        || (state.detail && (state.detail.kind || 'mod') === 'modpack' && String(state.detail.id) === id ? state.detail.mod : null);
+      if (!mod) return;
+      const target = { version: state.gameVersion, loader: state.loader };
+      const targetLabel = `${target.version}${target.loader ? ' · ' + loaderLabel(target.loader) : ''}`;
+      const r = await resolveModFile(mod, target);
+      if (r.kind === 'ok') {
+        triggerAnchorDownload(r.url, r.file.filename);
+        toast(`开始下载整合包：${r.file.filename || mod.name}`);
+      } else if (r.kind === 'missing') {
+        toast(`「${mod.name}」没有 ${targetLabel} 的匹配版本`, 'error');
+      } else {
+        toast(r.message || '获取整合包失败', 'error');
+      }
     }
 
     // ===== Favorites =====
@@ -1928,6 +2191,22 @@
       const rel = releaseMeta(version.version_type);
       const name = versionDisplayName(version, file);
       const meta = [file.filename, formatBytes(file.size), formatDate(version.date_published)].filter(Boolean).join(' · ');
+      if (d.kind === 'modpack') {
+        const modCount = (Array.isArray(version.dependencies) ? version.dependencies : [])
+          .filter(dep => dep && dep.project_id && dep.dependency_type !== 'incompatible').length;
+        return `
+      <li class="file-row">
+        <div class="file-main">
+          <div class="file-title"><span class="release-chip ${rel.chip}" title="${rel.label}" aria-label="${rel.label}">${rel.char}</span><span>${esc(name)}</span></div>
+          <div class="file-sub">${esc(meta)}</div>
+          <div class="dep-line${modCount ? '' : ' dep-none'}">${modCount ? `包含 ${modCount} 个模组` : '未列出模组清单'}</div>
+        </div>
+        <div class="file-actions">
+          <button class="btn btn-secondary btn-sm" type="button" data-action="mp-mods" data-version-id="${esc(String(version.id))}">${icon('package', 16)} 获取模组</button>
+          <button class="btn btn-primary btn-sm" type="button" data-action="dl-version" data-version-id="${esc(String(version.id))}">${icon('download', 16)} 下载整合包</button>
+        </div>
+      </li>`;
+      }
       return `
       <li class="file-row">
         <div class="file-main">
@@ -2011,7 +2290,9 @@
       if (safeUrl(extra.wikiUrl)) links.push({ href: safeUrl(extra.wikiUrl), label: 'Wiki' });
 
       let filesHtml;
-      if (d.versionsLoading) {
+      if (d.kind === 'modpack' && d.mpList) {
+        filesHtml = mpListHtml(d);
+      } else if (d.versionsLoading) {
         filesHtml = `<div class="files-loading" aria-hidden="true"><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div></div>`;
       } else if (d.versionsError) {
         filesHtml = `<div class="inline-error" role="alert">${icon('alert', 16)} ${esc(d.versionsError.message || '版本列表加载失败')} <button class="link-btn" type="button" data-action="retry-detail">重试</button></div>`;
@@ -2020,6 +2301,13 @@
       } else {
         filesHtml = `<ul class="file-list">${d.versions.map(v => versionRowHtml(v, d)).join('')}</ul>`;
       }
+      const mpListActive = d.kind === 'modpack' && !!d.mpList;
+      const filesSectionHtml = mpListActive
+        ? filesHtml
+        : `<section class="detail-files" aria-label="版本列表">
+            <h3>${icon('package', 18)} 版本 <span class="muted">${esc(versionLabel)}${loaderValue ? ' · ' + esc(loaderLabel(loaderValue)) : ' · 全部加载器'}</span></h3>
+            ${filesHtml}
+          </section>`;
 
       el.detailContent.innerHTML = `
       <div class="detail-head">
@@ -2032,7 +2320,7 @@
           </div>
         </div>
         <div class="detail-head-actions">
-          <button class="icon-btn fav-btn" type="button" data-action="fav-detail" data-mod-id="${esc(String(d.id))}" aria-pressed="${fav}" aria-label="${esc((fav ? '取消收藏 ' : '收藏 ') + name)}" title="${fav ? '取消收藏' : '收藏'}">${icon('star', 20)}</button>
+          ${d.kind === 'modpack' ? '' : `<button class="icon-btn fav-btn" type="button" data-action="fav-detail" data-mod-id="${esc(String(d.id))}" aria-pressed="${fav}" aria-label="${esc((fav ? '取消收藏 ' : '收藏 ') + name)}" title="${fav ? '取消收藏' : '收藏'}">${icon('star', 20)}</button>`}
           <button class="icon-btn" type="button" data-close aria-label="关闭详情">${icon('x', 20)}</button>
         </div>
       </div>
@@ -2048,16 +2336,14 @@
             <span>关注数 <strong>${esc(formatCount(mod.followers))}</strong></span>
             <span>最近更新 <strong>${esc(formatDate(mod.dateModified))}</strong></span>
           </div>
-          <section class="detail-files" aria-label="版本列表">
-            <h3>${icon('package', 18)} 版本 <span class="muted">${esc(versionLabel)}${loaderValue ? ' · ' + esc(loaderLabel(loaderValue)) : ' · 全部加载器'}</span></h3>
-            ${filesHtml}
-          </section>
+          ${filesSectionHtml}
         `}
       </div>`;
       if (d.restoreScroll != null) {
         const body = el.detailContent.querySelector('.dialog-body');
         if (body) body.scrollTop = Math.min(d.restoreScroll, Math.max(0, body.scrollHeight - body.clientHeight));
-        if (!d.loading && !d.versionsLoading && !d.depLoading && zh.status !== 'loading' && zh.status !== 'idle') d.restoreScroll = null;
+        const mpLoading = d.mpList && d.mpList.status === 'loading';
+        if (!d.loading && !d.versionsLoading && !d.depLoading && !mpLoading && zh.status !== 'loading' && zh.status !== 'idle') d.restoreScroll = null;
       }
     }
 
@@ -2108,6 +2394,11 @@
       d.depLoading = depIds.size > 0;
       renderDetail();
       ensureDetailTranslation();
+      if (d.kind === 'modpack' && d.pendingMpListId) {
+        const pendingId = d.pendingMpListId;
+        d.pendingMpListId = null;
+        if (d.versions.some(v => String(v.id) === String(pendingId))) openMpModsForVersion(pendingId, { keepScrollBefore: true });
+      }
       if (!depIds.size) return;
       const ids = Array.from(depIds);
       const map = {};
@@ -2130,18 +2421,28 @@
     function openDetail(modId, options = {}) {
       const id = String(modId || '');
       if (!id) return;
+      const kind = options.kind || 'mod';
       const dialogOpen = el.detailDialog.open && !!state.detail;
       if (!options.fromHistory) {
-        if (dialogOpen && String(state.detail.id) !== id) {
+        const prevKind = state.detail ? (state.detail.kind || 'mod') : 'mod';
+        if (dialogOpen && (String(state.detail.id) !== id || prevKind !== kind)) {
           const prevBody = el.detailContent.querySelector('.dialog-body');
-          state.detailHistory.push({ id: String(state.detail.id), scroll: prevBody ? prevBody.scrollTop : 0 });
+          state.detailHistory.push({
+            id: String(state.detail.id),
+            kind: prevKind,
+            scroll: prevBody ? prevBody.scrollTop : 0,
+            mpListVersionId: state.detail.mpList ? state.detail.mpList.versionId : null
+          });
         } else if (!dialogOpen) {
           state.detailHistory = [];
         }
       }
-      const cached = state.results.find(m => m.id === id) || state.zhMatches.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null;
+      const cached = kind === 'modpack'
+        ? (state.mp.results.find(m => m.id === id) || (state.detail && String(state.detail.id) === id && (state.detail.kind || 'mod') === 'modpack' ? state.detail.mod : null))
+        : (state.results.find(m => m.id === id) || state.zhMatches.find(m => m.id === id) || state.favorites.find(f => f.id === id) || null);
       state.detail = {
         id,
+        kind,
         mod: cached,
         loading: !cached,
         error: null,
@@ -2153,6 +2454,9 @@
         descExpanded: false,
         zh: { status: 'idle', key: '', error: '', summary: '', desc: '', show: true },
         restoreScroll: options.fromHistory ? (options.restoreScroll ?? null) : null,
+        mpList: null,
+        pendingMpListId: options.restoreMpList || null,
+        mpScrollBefore: null,
         version: state.gameVersion,
         loader: state.loader
       };
@@ -2165,7 +2469,12 @@
     function goBackDetail() {
       if (!state.detailHistory.length) return;
       const entry = state.detailHistory.pop();
-      openDetail(entry.id, { fromHistory: true, restoreScroll: entry.scroll });
+      openDetail(entry.id, {
+        fromHistory: true,
+        kind: entry.kind || 'mod',
+        restoreScroll: entry.scroll,
+        restoreMpList: entry.mpListVersionId || null
+      });
     }
 
     function refreshDetail() {
@@ -2287,24 +2596,210 @@
       toast(`开始下载：${file.filename || versionDisplayName(version, file)}`);
     }
 
+    // ===== Modpack mod list =====
+    function mpListHtml(d) {
+      const l = d.mpList;
+      const head = `
+        <div class="mp-panel-head">
+          <button class="link-btn mp-back" type="button" data-action="mp-back">${icon('arrowLeft', 16)} 返回版本列表</button>
+          <h3>${icon('package', 18)} 整合包模组清单 <span class="muted">${esc(l.versionName || '')}</span></h3>
+        </div>`;
+      if (l.status === 'loading') {
+        return `<section class="detail-mods" aria-label="整合包模组清单">${head}<div class="mp-mods-loading" aria-hidden="true"><div class="skel" style="height:54px"></div><div class="skel" style="height:54px"></div><div class="skel" style="height:54px"></div><div class="skel" style="height:54px"></div></div></section>`;
+      }
+      if (l.status === 'error') {
+        return `<section class="detail-mods" aria-label="整合包模组清单">${head}<div class="inline-error" role="alert">${icon('alert', 16)} ${esc(l.error || '获取模组清单失败')} <button class="link-btn" type="button" data-action="mp-mods" data-version-id="${esc(l.versionId)}">重试</button></div></section>`;
+      }
+      const total = l.mods.length;
+      const sel = l.selected.size;
+      const imported = l.imported;
+      const listHtml = total
+        ? `<ul class="mp-mod-list">${l.mods.map(m => {
+            const checked = l.selected.has(m.id);
+            const zh = zhNameFor(m);
+            const logo = safeUrl(m.logo || '');
+            const fb = (m.name.trim()[0] || '?').toUpperCase();
+            return `<li class="mp-mod${checked ? ' is-selected' : ''}" data-mod-id="${esc(m.id)}">
+              <label class="fav-check" title="选择此模组"><input type="checkbox" data-mp-select="${esc(m.id)}" ${checked ? 'checked' : ''} aria-label="选择 ${esc(m.name)}"></label>
+              <div class="mp-mod-logo" aria-hidden="true"><span>${esc(fb)}</span>${logo ? `<img src="${esc(logo)}" alt="" width="32" height="32" loading="lazy" decoding="async">` : ''}</div>
+              <div class="mp-mod-main">
+                <div class="mp-mod-title"><button class="link-btn" type="button" data-action="detail" data-mod-id="${esc(m.id)}">${esc(m.name)}</button>${zh ? `<span class="zh-name" title="中文名">${esc(zh)}</span>` : ''}</div>
+                ${m.summary ? `<p class="mp-mod-summary">${esc(m.summary)}</p>` : ''}
+              </div>
+            </li>`;
+          }).join('')}</ul>`
+        : `<p class="files-empty">该版本没有列出可获取的模组。</p>`;
+      return `<section class="detail-mods" aria-label="整合包模组清单">
+        ${head}
+        <div class="mp-actions">
+          <label class="select-all" for="mpSelectAll"><input type="checkbox" id="mpSelectAll" ${total && sel === total ? 'checked' : ''}><span>全选</span></label>
+          <span class="mp-count" id="mpSelCount">已选 ${sel} / ${total}</span>
+          <button class="btn btn-primary btn-sm" id="mpImportBtn" type="button" data-action="mp-import" ${sel ? '' : 'disabled'}>${icon('star', 16)} 加入收藏夹（${sel}）</button>
+          ${imported ? `<button class="btn btn-secondary btn-sm" type="button" data-action="goto-favorites">前往收藏夹</button>` : ''}
+        </div>
+        ${imported
+          ? `<p class="mp-import-note">已加入收藏夹：新增 ${imported.added} 个${imported.existed ? `，${imported.existed} 个已存在` : ''}。前往收藏夹即可按当前目标版本（${esc(state.gameVersion)} · ${esc(loaderLabel(state.loader))}）一键批量下载。</p>`
+          : `<p class="mp-hint">勾选要获取的模组后点击“加入收藏夹”，再到收藏夹使用“下载所选 / 全部下载”按当前目标版本（${esc(state.gameVersion)} · ${esc(loaderLabel(state.loader))}）批量下载（取最新兼容版本，可能与整合包锁定的版本不同）；也可以直接点击版本上的“下载整合包”获取 .mrpack 文件并在启动器中导入。</p>`}
+        ${listHtml}
+      </section>`;
+    }
+
+    function openMpModsForVersion(versionId, options = {}) {
+      const d = state.detail;
+      if (!d || d.kind !== 'modpack') return;
+      const version = d.versions.find(v => String(v.id) === String(versionId));
+      if (!version) return;
+      if (!options.keepScrollBefore) {
+        const body = el.detailContent.querySelector('.dialog-body');
+        d.mpScrollBefore = body ? body.scrollTop : 0;
+      }
+      d.mpList = {
+        versionId: String(version.id),
+        versionName: versionDisplayName(version, versionFile(version)),
+        status: 'loading',
+        error: '',
+        mods: [],
+        selected: new Set(),
+        imported: null
+      };
+      renderDetail();
+      loadMpMods(d, String(version.id));
+    }
+
+    async function loadMpMods(d, versionId) {
+      const list = d.mpList;
+      if (!list || list.versionId !== versionId) return;
+      const version = d.versions.find(v => String(v.id) === versionId);
+      if (!version) {
+        list.status = 'error';
+        list.error = '未找到该版本';
+        renderDetail();
+        return;
+      }
+      const ids = [];
+      const seen = new Set();
+      for (const dep of (Array.isArray(version.dependencies) ? version.dependencies : [])) {
+        if (!dep || !dep.project_id || dep.dependency_type === 'incompatible') continue;
+        const pid = String(dep.project_id);
+        if (pid === String(d.id) || seen.has(pid)) continue;
+        seen.add(pid);
+        ids.push(pid);
+      }
+      try {
+        const projects = [];
+        for (let i = 0; i < ids.length; i += 100) {
+          const chunk = ids.slice(i, i + 100);
+          const res = await mrFetch(`/projects?ids=${encodeURIComponent(JSON.stringify(chunk))}`);
+          if (Array.isArray(res)) projects.push(...res);
+        }
+        if (state.detail !== d || d.mpList !== list) return;
+        const byId = new Map(projects.map(p => [String(p.id), p]));
+        list.mods = ids.map(id => byId.get(id)).filter(Boolean).map(p => fromProject(p));
+        list.selected = new Set(list.mods.map(m => m.id));
+        list.status = 'done';
+        renderDetail();
+      } catch (err) {
+        if (state.detail !== d || d.mpList !== list) return;
+        list.status = 'error';
+        list.error = err?.message || '获取模组清单失败';
+        renderDetail();
+      }
+    }
+
+    function closeMpMods() {
+      const d = state.detail;
+      if (!d || !d.mpList) return;
+      d.mpList = null;
+      d.restoreScroll = d.mpScrollBefore != null ? d.mpScrollBefore : null;
+      d.mpScrollBefore = null;
+      renderDetail();
+    }
+
+    function updateMpSelectionUI(d) {
+      const l = d && d.mpList;
+      if (!l) return;
+      const total = l.mods.length;
+      const sel = l.selected.size;
+      const all = document.getElementById('mpSelectAll');
+      if (all) {
+        all.checked = total > 0 && sel === total;
+        all.indeterminate = sel > 0 && sel < total;
+      }
+      const count = document.getElementById('mpSelCount');
+      if (count) count.textContent = `已选 ${sel} / ${total}`;
+      const btn = document.getElementById('mpImportBtn');
+      if (btn) {
+        btn.disabled = sel === 0;
+        btn.innerHTML = `${icon('star', 16)} 加入收藏夹（${sel}）`;
+      }
+      $$('.mp-mod', el.detailContent).forEach(li => {
+        const on = l.selected.has(li.dataset.modId);
+        li.classList.toggle('is-selected', on);
+        const cb = li.querySelector('[data-mp-select]');
+        if (cb) cb.checked = on;
+      });
+    }
+
+    function importMpMods() {
+      const d = state.detail;
+      if (!d || !d.mpList || d.mpList.status !== 'done') return;
+      const selected = d.mpList.mods.filter(m => d.mpList.selected.has(m.id));
+      if (!selected.length) return;
+      const existing = new Set(state.favorites.map(f => f.id));
+      const toAdd = [];
+      let existed = 0;
+      for (const m of selected) {
+        if (existing.has(m.id)) { existed++; continue; }
+        existing.add(m.id);
+        toAdd.push(favoriteSnapshot(m));
+      }
+      if (toAdd.length) {
+        state.favorites = [...toAdd, ...state.favorites];
+        saveFavorites();
+      }
+      d.mpList.imported = { added: toAdd.length, existed };
+      updateAllChrome();
+      renderFavorites();
+      renderDetail();
+      toast(toAdd.length
+        ? `已加入收藏夹：新增 ${toAdd.length} 个${existed ? `，${existed} 个已存在` : ''}`
+        : `所选 ${existed} 个模组已在收藏夹中`);
+    }
+
     // ===== View routing =====
     function renderView({ scroll = true } = {}) {
-      const isFav = state.view === 'favorites';
-      el.searchView.hidden = isFav;
+      const view = state.view;
+      const isFav = view === 'favorites';
+      const isMp = view === 'modpacks';
+      el.searchView.hidden = view !== 'search';
       el.favoritesView.hidden = !isFav;
+      el.modpacksView.hidden = !isMp;
       $$('.view-search').forEach(node => { node.hidden = isFav; });
+      if (el.searchLabel) el.searchLabel.textContent = isMp ? '搜索整合包' : '搜索模组';
+      el.searchInput.placeholder = isMp
+        ? '输入整合包名称，如 Fabulously Optimized、优化…'
+        : '输入模组名称（支持中文），如 Sodium、钠、机械动力…';
+      el.searchInput.setAttribute('aria-label', isMp ? '搜索整合包名称' : '搜索模组名称');
       $$('.tab').forEach(tab => {
-        if (tab.dataset.tab === state.view) tab.setAttribute('aria-current', 'page');
+        if (tab.dataset.tab === view) tab.setAttribute('aria-current', 'page');
         else tab.removeAttribute('aria-current');
       });
-      document.title = (isFav ? '收藏夹 · ' : '') + 'OneKey Mod Download';
-      if (isFav) renderFavorites(); else renderSearch();
+      document.title = (isFav ? '收藏夹 · ' : isMp ? '整合包 · ' : '') + 'OneKey Mod Download';
+      if (isFav) {
+        renderFavorites();
+      } else if (isMp) {
+        renderMp();
+        if (state.mpKey !== searchParamsKey()) runMpSearch({ resetPage: true });
+      } else {
+        renderSearch();
+        if (state.searchKey !== searchParamsKey()) runSearch({ resetPage: true });
+      }
       if (scroll) {
         try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); } catch { window.scrollTo(0, 0); }
       }
     }
     function gotoView(view) {
-      const target = view === 'favorites' ? 'favorites' : 'search';
+      const target = view === 'favorites' ? 'favorites' : view === 'modpacks' ? 'modpacks' : 'search';
       state.view = target;
       const hash = '#' + target;
       if (location.hash !== hash) {
@@ -2316,11 +2811,14 @@
       }
     }
     function syncViewFromLocation() {
-      state.view = location.hash === '#favorites' ? 'favorites' : 'search';
+      state.view = location.hash === '#favorites' ? 'favorites' : location.hash === '#modpacks' ? 'modpacks' : 'search';
       renderView({ scroll: false });
     }
     function scrollToSearchTop() {
       try { el.searchView.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }); } catch { /* ignore */ }
+    }
+    function scrollToPageTop() {
+      try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); } catch { window.scrollTo(0, 0); }
     }
 
     // ===== Events =====
@@ -2331,7 +2829,7 @@
       state.favStatus = {};
       updateAllChrome();
       renderFavorites();
-      runSearch({ resetPage: true });
+      runActiveSearch({ resetPage: true });
       if (el.detailDialog.open && state.detail) refreshDetail();
     }
 
@@ -2349,11 +2847,18 @@
       const modId = actionEl.dataset.modId || '';
       switch (action) {
         case 'retry-search': runSearch(); break;
+        case 'retry-mp': runMpSearch(); break;
         case 'reset-filters': resetFilters(); break;
         case 'fav': toggleFavorite(modId); break;
         case 'fav-detail': toggleFavorite(modId); break;
         case 'detail': openDetail(modId); break;
         case 'detail-back': goBackDetail(); break;
+        case 'mp-detail': openDetail(modId, { kind: 'modpack' }); break;
+        case 'mp-download': downloadModpack(modId); break;
+        case 'mp-mods': openMpModsForVersion(actionEl.dataset.versionId || ''); break;
+        case 'mp-back': closeMpMods(); break;
+        case 'mp-import': importMpMods(); break;
+        case 'goto-favorites': closeDetailDialog(); gotoView('favorites'); break;
         case 'dl-version': downloadDetailVersion(actionEl.dataset.versionId || ''); break;
         case 'retry-detail': retryDetail(); break;
         case 'toggle-desc': toggleDesc(); break;
@@ -2377,7 +2882,7 @@
           const q = el.searchInput.value.trim();
           if (q === state.query) return;
           state.query = q;
-          runSearch({ resetPage: true });
+          runActiveSearch({ resetPage: true });
         }, 420);
       }
       el.searchForm.addEventListener('submit', e => {
@@ -2386,7 +2891,7 @@
         clearTimeout(inputDebounce);
         const q = el.searchInput.value.trim();
         state.query = q;
-        runSearch({ resetPage: true });
+        runActiveSearch({ resetPage: true });
       });
       el.searchInput.addEventListener('compositionstart', () => { composing = true; });
       el.searchInput.addEventListener('compositionend', () => { composing = false; scheduleSearchFromInput(); });
@@ -2397,7 +2902,7 @@
       el.sortSelect.addEventListener('change', () => {
         state.sortIndex = el.sortSelect.value;
         savePrefs();
-        runSearch({ resetPage: true });
+        runActiveSearch({ resetPage: true });
       });
 
       el.prevPageBtn.addEventListener('click', () => {
@@ -2413,6 +2918,22 @@
         state.index += PAGE_SIZE;
         runSearch();
         scrollToSearchTop();
+      });
+      el.mpPrevBtn.addEventListener('click', () => {
+        const mp = state.mp;
+        if (mp.loading || mp.index <= 0) return;
+        mp.index = Math.max(0, mp.index - PAGE_SIZE);
+        runMpSearch();
+        scrollToPageTop();
+      });
+      el.mpNextBtn.addEventListener('click', () => {
+        const mp = state.mp;
+        if (mp.loading) return;
+        const pages = Math.max(1, Math.ceil((mp.totalCount || mp.results.length) / PAGE_SIZE));
+        if (Math.floor(mp.index / PAGE_SIZE) + 1 >= pages) return;
+        mp.index += PAGE_SIZE;
+        runMpSearch();
+        scrollToPageTop();
       });
 
       el.batchSelectedBtn.addEventListener('click', () => startBatch('selected'));
@@ -2457,20 +2978,36 @@
 
       el.detailDialog.addEventListener('click', e => { if (e.target === el.detailDialog) closeDetailDialog(); });
       el.detailDialog.addEventListener('close', cleanupDetail);
+      el.detailContent.addEventListener('change', e => {
+        const d = state.detail;
+        if (!d || !d.mpList || d.mpList.status !== 'done') return;
+        const cb = e.target.closest('[data-mp-select]');
+        if (cb) {
+          const id = cb.dataset.mpSelect;
+          if (cb.checked) d.mpList.selected.add(id); else d.mpList.selected.delete(id);
+          updateMpSelectionUI(d);
+          return;
+        }
+        if (e.target.id === 'mpSelectAll') {
+          if (e.target.checked) d.mpList.mods.forEach(m => d.mpList.selected.add(m.id));
+          else d.mpList.selected.clear();
+          updateMpSelectionUI(d);
+        }
+      });
 
       document.addEventListener('keydown', e => {
         if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
         const t = e.target;
         const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-        if (typing || state.view !== 'search' || document.querySelector('dialog[open]')) return;
+        if (typing || state.view === 'favorites' || document.querySelector('dialog[open]')) return;
         e.preventDefault();
         el.searchInput.focus();
       });
 
-      // Fallback letter tile when a mod logo fails to load
+      // Fallback letter tile when a logo fails to load
       document.addEventListener('error', e => {
         const t = e.target;
-        if (t && t.tagName === 'IMG' && t.closest('.mod-logo')) t.remove();
+        if (t && t.tagName === 'IMG' && (t.closest('.mod-logo') || t.closest('.mp-mod-logo'))) t.remove();
       }, true);
     }
 
@@ -2489,7 +3026,6 @@
       updateAllChrome();
       renderView({ scroll: false });
       renderFavorites();
-      runSearch({ resetPage: true });
     }
 
     init();
